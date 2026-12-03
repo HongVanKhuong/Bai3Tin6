@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 3 – Thông tin trong máy tính</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/*
+VOICE: lớp học sôi nổi, robot BIT dẫn đường, chữ to cho máy chiếu.
+IDEA: phòng điều khiển của robot BIT trong vũ trụ – mỗi hoạt động là một trạm có mô hình bấm được.
+PICTURE: robot BIT, bảng bit, lưới sticker, sóng âm, kho chứa, cửa kho dữ liệu.
+COLOUR and TYPE: navy vũ trụ của template, nút gradient tím, vàng cho kết quả; Montserrat + JetBrains Mono cho dãy bit.
+LAYOUT: sân khấu 1920×1080 co giãn theo màn hình, thanh điều hướng nổi, ghi chú GV ở ngăn bên.
+*/
+:root{color-scheme:dark;--navy:#061132;--soft:#C9D2FF;--muted:#A3ACD9;--p1:#5B4BE6;--p2:#9B5CF2;--line:rgba(120,135,245,.6);--ok:#3DDC97;--bad:#FF7A93;--gold:#FFD166;--cyan:#7DF9FF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#020617;overflow:hidden;font-family:Montserrat,Arial,sans-serif;color:#fff}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--navy)}
+#stage>.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide{position:absolute;inset:0;padding:96px 110px 96px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.slide.on .in{animation:rise .7s both;animation-delay:calc(var(--i,0)*110ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.deco{position:absolute;pointer-events:none}
+.spk{width:56px;height:56px;animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45;transform:scale(.8)}to{opacity:1;transform:scale(1.05)}}
+.cl-br{right:-120px;bottom:-140px;width:620px}
+.cl-bl{left:-150px;bottom:-160px;width:560px;transform:scaleX(-1)}
+.act{position:absolute;left:40px;top:24px;font-size:22px;font-weight:600;color:var(--soft);letter-spacing:.5px;padding:8px 20px;border:2px solid var(--line);border-radius:999px;background:rgba(6,17,50,.6)}
+.hd{text-align:center;margin-bottom:28px;position:relative}
+h1,h2,h3,p{margin:0}
+h2{font-size:58px;font-weight:500;text-transform:uppercase;line-height:1.08;letter-spacing:1px}
+.sub{font-size:26px;text-transform:uppercase;letter-spacing:3px;color:var(--soft);margin-top:10px}
+h3{font-size:32px;font-weight:700;line-height:1.2}
+p{font-size:28px;line-height:1.4}
+.card{background:linear-gradient(160deg,rgba(30,43,138,.88),rgba(13,22,78,.9));border:2px solid var(--line);border-radius:28px;padding:28px 32px;position:relative}
+.card p{color:#DDE3FF}
+.pill{background:linear-gradient(135deg,var(--p1),var(--p2));border-radius:28px;padding:22px 38px;font-size:30px;font-weight:600;text-align:center;box-shadow:0 12px 30px rgba(15,5,70,.5)}
+.row{display:flex;gap:32px}
+.col{display:flex;flex-direction:column;gap:24px}
+.f1{flex:1}
+.num{font-size:60px;font-weight:300;color:#C5B4FF;line-height:1;margin-bottom:10px}
+.mono{font-family:'JetBrains Mono',monospace}
+.btn{font:600 26px/1.1 Montserrat,Arial,sans-serif;border:0;border-radius:999px;padding:18px 34px;background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 8px 22px rgba(15,5,70,.55);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(6,17,50,.5);border:2px solid #7C89F5;box-shadow:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.tag{display:inline-block;background:#F4F6FF;color:#061132;font-weight:700;font-size:24px;border-radius:999px;padding:8px 24px}
+.go{cursor:pointer;transition:transform .2s,border-color .2s;text-align:left;font:inherit}
+.card .tag{color:#061132}
+.go:hover{transform:translateY(-6px);border-color:var(--gold)}
+.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.small{font-size:24px;color:var(--muted)}
+/* robot */
+.robot{width:100%;height:100%;overflow:visible}
+.robot .bot{transform-box:fill-box;transform-origin:50% 100%}
+.robot .arm{transform-box:fill-box;transform-origin:50% 12%}
+.robot .eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.act-wave .armR{animation:wave .45s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-115deg)}to{transform:rotate(-165deg)}}
+@keyframes waveL{from{transform:rotate(115deg)}to{transform:rotate(165deg)}}
+.act-jump .bot{animation:jump .45s ease-in-out infinite alternate}
+@keyframes jump{to{transform:translateY(-60px)}}
+.act-fwd .bot{animation:fwd .8s ease-out forwards}
+@keyframes fwd{to{transform:scale(1.22)}}
+.act-back .bot{animation:back .8s ease-out forwards}
+@keyframes back{to{transform:scale(.72)}}
+.act-spin .bot{transform-origin:50% 55%;animation:spin 1.3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.act-bow .bot{animation:bow .9s ease-in-out infinite alternate}
+@keyframes bow{to{transform:rotate(14deg) translateY(10px)}}
+.act-dance .bot{animation:rock .4s ease-in-out infinite alternate}
+.act-dance .armR{animation:wave .4s infinite alternate}.act-dance .armL{animation:waveL .4s infinite alternate}
+@keyframes rock{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.botbox{position:relative;width:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.botbox .glow{position:absolute;bottom:40px;width:420px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(125,249,255,.45),transparent)}
+.say{margin-top:14px;font-size:34px;font-weight:700;background:#F4F6FF;color:#061132;padding:12px 34px;border-radius:999px;position:relative}
+/* bits */
+.bitbig{width:210px;height:210px;border-radius:36px;border:3px solid #8E9AFF;background:linear-gradient(160deg,#1E2B8A,#0D164E);font:700 120px/1 'JetBrains Mono',monospace;transition:transform .1s,background .2s}
+.bitbig:active{transform:scale(.94)}
+.bitbig.one{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:#D2C6FF;color:#fff}
+.legend{display:grid;gap:10px}
+.lg{display:flex;align-items:center;gap:20px;font-size:28px;padding:10px 20px;border-radius:16px;border:2px solid transparent}
+.lg .mono{font-size:30px;color:var(--gold);min-width:90px}
+.lg.cur{background:rgba(155,92,242,.35);border-color:#C5B4FF}
+.lg.seen .tick{opacity:1}
+.tick{margin-left:auto;color:var(--ok);font-weight:700;opacity:0;font-size:24px}
+.tabs{display:flex;gap:12px;margin-bottom:24px}
+.tab{font-size:24px;font-weight:600;padding:12px 24px;border-radius:999px;border:2px solid #7C89F5;background:transparent}
+.tab.on{background:#F4F6FF;color:#061132;border-color:#F4F6FF}
+/* decoder */
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.tile{height:170px;border-radius:22px;border:2px solid #8E9AFF;background:linear-gradient(160deg,#1E2B8A,#0D164E);font:700 30px/1.3 'JetBrains Mono',monospace;color:var(--gold);transition:background .3s}
+.tile.open{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font:700 84px/1 Montserrat,sans-serif}
+.tile.open small{display:block;font:500 20px/1 'JetBrains Mono',monospace;color:#E6E0FF;margin-top:10px}
+.codes{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.code{display:flex;justify-content:space-between;align-items:center;background:rgba(6,17,50,.7);border:2px solid var(--line);border-radius:16px;padding:10px 18px;font-size:28px}
+.code b{font-size:34px}
+.code .mono{font-size:24px;color:var(--gold)}
+.inp{font:600 30px Montserrat,sans-serif;color:#061132;background:#F4F6FF;border:0;border-radius:18px;padding:14px 22px;width:100%}
+/* pixel grid */
+.grid8{display:grid;grid-template-columns:repeat(8,58px);gap:5px;padding:16px;background:rgba(6,17,50,.75);border:2px solid var(--line);border-radius:24px}
+.px{width:58px;height:58px;border-radius:9px;border:0;background:#E9ECFF;transition:background .15s}
+.px.on{background:#7B5CF5}
+.px.flash{animation:flash .5s 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px var(--gold)}}
+.crows{display:flex;flex-direction:column;gap:8px}
+.crow{display:flex;gap:16px;align-items:center;font-size:28px}
+.crow .rn{width:110px;color:var(--muted);font-size:24px}
+.crow .cb{font:700 34px/1 'JetBrains Mono',monospace;letter-spacing:6px}
+.crow .cb span.hl{background:var(--gold);color:#061132;border-radius:6px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+/* sound */
+.wavebox{position:relative;height:420px;padding:0}
+.wavebox svg{position:absolute;inset:20px 30px;width:calc(100% - 60px);height:380px}
+.rec{display:inline-flex;align-items:center;gap:12px;font-size:26px;font-weight:600}
+.dot{width:22px;height:22px;border-radius:50%;background:#555C8A}
+.dot.live{background:#FF5C7A;animation:tw .5s infinite alternate}
+.btn.rec-on{background:linear-gradient(135deg,#FF5C7A,#D9485F)}
+.btn.playing{border-color:var(--gold);color:var(--gold)}
+.qrow{display:grid;gap:8px}
+.qc{text-align:center;background:rgba(6,17,50,.75);border:2px solid var(--line);border-radius:12px;padding:8px 0;font:700 26px/1.2 'JetBrains Mono',monospace;color:var(--gold)}
+.qc small{display:block;font:500 20px Montserrat;color:var(--muted)}
+/* units */
+.lamp{width:86px;height:86px;border-radius:50%;border:3px solid #8E9AFF;background:#101A5A;font:700 40px 'JetBrains Mono',monospace}
+.lamp.on{background:var(--gold);color:#061132;box-shadow:0 0 26px rgba(255,209,102,.7)}
+.ucard{width:124px;height:110px;border-radius:24px;border:3px solid #D2C6FF;background:linear-gradient(135deg,var(--p1),var(--p2));font:700 50px Montserrat}
+.slot{width:124px;height:110px;border-radius:24px;border:3px dashed #7C89F5;display:grid;place-items:center;font:700 50px Montserrat;color:#fff}
+.slot.fill{border-style:solid;border-color:var(--ok);background:rgba(61,220,151,.15)}
+/* files */
+.fcard{text-align:center;padding:26px 22px}
+.ficon{width:120px;height:150px;margin:0 auto 18px;border-radius:14px 44px 14px 14px;display:grid;place-items:center;font:800 26px Montserrat;color:#fff}
+.rank{position:absolute;top:-22px;right:-18px;width:70px;height:70px;border-radius:50%;background:var(--gold);color:#061132;font:800 38px/70px Montserrat;text-align:center}
+.bar{height:26px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--p2));transition:width 1s}
+/* store */
+.dev{text-align:center;padding:22px}
+.dev.sel{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,209,102,.35)}
+.dev svg{width:150px;height:110px}
+.cap{height:58px;border-radius:18px;background:rgba(61,220,151,.25);border:2px solid var(--ok);overflow:hidden;display:flex}
+.cap .used{background:linear-gradient(90deg,#FF7A93,#C7508C);height:100%;transition:width .8s}
+.cap .need{background:repeating-linear-gradient(45deg,#FFD166 0 14px,#E0A93A 14px 28px);height:100%;transition:width .8s}
+.chip{font-size:24px;font-weight:600;padding:12px 22px;border-radius:999px;border:2px solid #7C89F5;background:transparent}
+.chip.on{background:#F4F6FF;color:#061132;border-color:#F4F6FF}
+/* gates & vault */
+.gate h3{font-size:28px;margin-bottom:10px}
+.gate .q{font-size:25px;min-height:150px}
+.gate .vis{font:700 30px/1.4 'JetBrains Mono',monospace;color:var(--gold);margin:8px 0}
+.gate.done{border-color:var(--ok)}
+.gate .fb{font-size:24px;font-weight:600;min-height:34px;margin-top:8px}
+.lock{display:flex;gap:18px;justify-content:center}
+.lk{width:100px;height:120px;border-radius:20px;border:3px solid #8E9AFF;background:#0D164E;display:grid;place-items:center;font:800 64px 'JetBrains Mono',monospace;color:var(--gold)}
+.lk.got{border-color:var(--ok);background:rgba(61,220,151,.14)}
+.keypad{display:grid;grid-template-columns:repeat(3,120px);gap:16px}
+.key{height:100px;border-radius:22px;border:2px solid #8E9AFF;background:linear-gradient(160deg,#1E2B8A,#0D164E);font:700 44px Montserrat}
+.key.okk{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.door{position:relative;width:640px;height:560px;border-radius:40px;background:#0A1240;border:4px solid #6F7DF0;overflow:hidden;perspective:1200px}
+.door .leaf{position:absolute;inset:0;background:linear-gradient(145deg,#3445C9,#1A2380);transform-origin:0 50%;transition:transform 1.4s cubic-bezier(.6,0,.3,1);display:grid;place-items:center;z-index:2}
+.door.open .leaf{transform:rotateY(-105deg)}
+.wheel{width:220px;height:220px;border-radius:50%;border:16px solid #9BA8FF;display:grid;place-items:center;transition:transform 1s}
+.door.open .wheel{transform:rotate(240deg)}
+.wheel i{width:70px;height:70px;border-radius:50%;background:#C5B4FF}
+.inside{position:absolute;inset:0;padding:40px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+/* capsule */
+.item{display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:16px;border:2px solid var(--line);background:rgba(6,17,50,.7);font-size:24px;text-align:left;width:100%}
+.item .bx{width:36px;height:36px;border-radius:10px;border:3px solid #9BA8FF;flex:none;display:grid;place-items:center;font-weight:800;color:#061132}
+.item.on{border-color:var(--gold);background:rgba(155,92,242,.3)}
+.item.on .bx{background:var(--gold);border-color:var(--gold)}
+.item .sz{margin-left:auto;font-weight:700;color:var(--gold);white-space:nowrap}
+.item .ty{font-size:20px;color:var(--muted);display:block}
+.gauge{height:70px;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden;border:2px solid var(--line)}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--p2));transition:width .5s}
+.gauge.over i{background:linear-gradient(90deg,#FF7A93,#C7508C)}
+.cov{display:flex;gap:10px;flex-wrap:wrap}
+.cov span{font-size:22px;font-weight:600;padding:8px 18px;border-radius:999px;border:2px solid #555C8A;color:var(--muted)}
+.cov span.have{border-color:var(--ok);color:var(--ok)}
+textarea.inp{font-size:26px;height:150px;resize:none}
+.reveal{margin-top:14px;font-size:26px;color:#E6E0FF;border-top:2px dashed var(--line);padding-top:14px}
+/* table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:30px;border-radius:24px;overflow:hidden;border:2px solid var(--line)}
+.tbl th{background:linear-gradient(135deg,var(--p1),var(--p2));padding:16px 22px;text-align:left}
+.tbl td{padding:14px 22px;background:rgba(13,22,78,.85);border-top:2px solid rgba(120,135,245,.3)}
+/* timer */
+#tdisp{position:absolute;right:40px;top:24px;font:800 46px 'JetBrains Mono',monospace;background:rgba(6,17,50,.85);border:3px solid var(--gold);color:var(--gold);padding:6px 26px;border-radius:20px;z-index:5}
+#tdisp.end{animation:flash .6s 4;color:var(--bad);border-color:var(--bad)}
+/* chrome outside stage */
+#bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(4,10,36,.88);border:1px solid rgba(140,150,255,.35);border-radius:999px;padding:6px;z-index:20;transition:opacity .4s;font-size:15px}
+#bar.idle{opacity:.08}
+#bar button{min-width:44px;height:44px;border-radius:999px;border:0;background:transparent;font-size:15px;font-weight:600;padding:0 14px}
+#bar button:hover{background:rgba(255,255,255,.12)}
+#bar svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#cnt{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+#notes{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#0A1240;border-left:1px solid #3A4BD0;padding:24px 24px 90px;transform:translateX(100%);transition:transform .3s;z-index:25;overflow:auto;font-size:16px;line-height:1.6}
+#notes.open{transform:none}
+#notes h4{margin:0 0 6px;font-size:13px;letter-spacing:1px;color:#A3ACD9;text-transform:uppercase}
+#notes .nt{font-size:20px;font-weight:700;margin-bottom:12px}
+#notes li{margin-bottom:8px}
+#menu{position:fixed;inset:0;background:rgba(2,6,23,.94);z-index:30;padding:40px max(4vw,16px);overflow:auto}
+#menu .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:1240px;margin:0 auto}
+#menu button{text-align:left;background:#0F1A5C;border:1px solid #3A4BD0;border-radius:14px;padding:14px;font-size:15px;min-height:64px}
+#menu button b{display:block;color:#A3ACD9;font-size:12px;margin-bottom:4px}
+#menu .mh{display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto 18px;font-size:20px;font-weight:700}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#F4F6FF;color:#061132;font-weight:700;padding:10px 22px;border-radius:999px;z-index:40;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<img class="bgimg" src="img/bg.webp" alt="">
+<div id="tdisp" hidden>00:00</div>
+
+<!-- 1 COVER -->
+<section class="slide" data-title="Bìa" data-cloud="br" data-note="Giới thiệu bài học: robot BIT sẽ đồng hành cùng lớp trong hai tiết.|SGK Tin học 6, Bài 3, trang 12–15.">
+<img class="deco" src="img/planet.webp" alt="" style="left:-180px;top:560px;width:960px">
+<img class="deco in" src="img/astro.webp" alt="Robot BIT đang đọc sách" style="left:60px;top:260px;width:660px">
+<img class="deco" src="img/bubble.webp" alt="" style="left:270px;top:90px;width:230px;animation:tw 3s infinite alternate">
+<div style="position:absolute;left:800px;top:200px;width:1000px" class="col">
+<p class="tag in" style="align-self:flex-start">Chủ đề A · Máy tính và cộng đồng</p>
+<h1 class="in" style="--i:1;font-size:104px;font-weight:500;line-height:1.04;text-transform:uppercase">Bài 3. Thông tin trong máy tính</h1>
+<p class="in" style="--i:2;font-size:32px;color:var(--soft)">Tin học 6 · Kết nối tri thức với cuộc sống</p>
+<p class="pill in" style="--i:3;font-size:27px;text-align:left">Giáo viên: Hồng Văn Khương · Lớp 6C1 · 2 tiết (90 phút)</p>
+<div class="in" style="--i:4"><button class="btn" data-go="2">Bắt đầu cùng robot BIT</button></div>
+<p class="small in" style="--i:5">Trường TH và THCS Hà Nội Thăng Long · Tổ Toán – Tin</p>
+</div>
+</section>
+
+<!-- 2 OBJECTIVES -->
+<section class="slide" data-title="Mục tiêu bài học" data-cloud="br" data-note="Giới thiệu nhanh mục tiêu về kiến thức, năng lực và phẩm chất.">
+<header class="hd in"><h2>Mục tiêu bài học</h2><p class="sub">Sau bài học, em sẽ</p></header>
+<div class="row in" style="--i:1">
+<div class="card f1"><p class="num">01</p><h3>Biểu diễn thông tin</h3><p>chỉ với hai kí hiệu 0 và 1.</p></div>
+<div class="card f1"><p class="num">02</p><h3>Bit</h3><p>là đơn vị nhỏ nhất trong lưu trữ thông tin.</p></div>
+<div class="card f1"><p class="num">03</p><h3>Đơn vị đo</h3><p>Tên và độ lớn của các đơn vị đo dung lượng.</p></div>
+<div class="card f1"><p class="num">04</p><h3>Thiết bị nhớ</h3><p>Khả năng lưu trữ của USB, thẻ nhớ, HDD/SSD, đĩa quang.</p></div>
+</div>
+<div class="row in" style="--i:2;margin-top:32px">
+<p class="pill f1" style="font-size:25px;text-align:left">Năng lực tin học: đọc, so sánh dung lượng; giải thích cách biểu diễn bằng dãy bit</p>
+<p class="pill f1" style="font-size:25px;text-align:left">Năng lực số và chung: chọn dữ liệu cần lưu; tự học, hợp tác, sáng tạo</p>
+<p class="pill f1" style="font-size:25px;text-align:left">Phẩm chất: chăm chỉ, trách nhiệm giữ gìn dữ liệu, trung thực</p>
+</div>
+</section>
+
+<!-- 3 FLOW -->
+<section class="slide" data-title="Tiến trình bài học" data-cloud="bl" data-note="Bấm vào một hoạt động để chuyển thẳng tới phần đó.|Tổng thời gian: 7 + 38 + 20 + 25 = 90 phút.">
+<header class="hd in"><h2>Hành trình cùng robot BIT</h2><p class="sub">2 tiết · 90 phút · bấm để tới hoạt động</p></header>
+<div class="row in" style="--i:1;margin-top:20px">
+<button class="card f1 go" data-go="4"><p class="num" style="font-size:110px">7<span style="font-size:30px"> phút</span></p><p class="tag" style="margin:10px 0 16px">Hoạt động 1</p><h3>Khởi động</h3><p>Thử thách giao tiếp với robot BIT</p></button>
+<button class="card f1 go" data-go="6"><p class="num" style="font-size:110px">38<span style="font-size:30px"> phút</span></p><p class="tag" style="margin:10px 0 16px">Hoạt động 2</p><h3>Hình thành kiến thức</h3><p>Phòng thí nghiệm và kho chứa dữ liệu của BIT</p></button>
+<button class="card f1 go" data-go="17"><p class="num" style="font-size:110px">20<span style="font-size:30px"> phút</span></p><p class="tag" style="margin:10px 0 16px">Hoạt động 3</p><h3>Luyện tập</h3><p>Giải mã kho dữ liệu bí mật</p></button>
+<button class="card f1 go" data-go="19"><p class="num" style="font-size:110px">25<span style="font-size:30px"> phút</span></p><p class="tag" style="margin:10px 0 16px">Hoạt động 4</p><h3>Vận dụng</h3><p>Nhà thiết kế hộp thời gian số</p></button>
+</div>
+</section>
+
+<!-- 4 WARMUP ROBOT -->
+<section class="slide" data-act="Hoạt động 1 · Khởi động" data-title="Điều khiển robot BIT" data-min="3" data-cloud="none" data-note="Bước 1: Robot BIT đến thăm lớp. Mời 1 HS hoặc cả lớp đóng vai robot: 0 = đứng yên, 1 = vẫy tay. Bấm 0/1 để ra lệnh.|Đặt vấn đề: muốn robot làm thêm hành động mà không dùng thêm kí hiệu thì làm thế nào?|Bước 2: HS trao đổi 3 phút (bấm Hẹn giờ). Không vội nhận xét đúng sai.|Bước 3: Mời HS trình bày, chuyển sang tab «Ghép 2 kí hiệu» để kiểm chứng trong 1 phút.">
+<header class="hd in"><h2>Thử thách giao tiếp với robot BIT</h2><p class="sub">Chỉ được dùng hai kí hiệu 0 và 1</p></header>
+<div class="row in" style="--i:1;align-items:center;gap:60px;flex:1">
+<div class="botbox" style="height:600px"><div class="glow"></div><div id="rb1" style="width:400px;height:480px"></div><p class="say" id="say1">Đứng yên</p></div>
+<div class="card f1" style="padding:34px 40px">
+<div class="tabs"><button class="tab on" data-m="1">Mỗi lệnh 1 kí hiệu</button><button class="tab" data-m="2">Ghép 2 kí hiệu</button></div>
+<div class="row" style="align-items:center;gap:40px">
+<div class="row" id="pad1" style="gap:28px"><button class="bitbig" data-s="0">0</button><button class="bitbig one" data-s="1">1</button></div>
+<div class="col" id="pad2" hidden style="gap:20px"><div class="row" style="gap:20px"><button class="bitbig" data-t="0">0</button><button class="bitbig" data-t="1">0</button></div><button class="btn" id="send2">Gửi lệnh</button></div>
+<div class="f1"><div class="legend" id="leg1"></div></div>
+</div>
+<p style="margin-top:22px;font-size:26px">Tín hiệu đã gửi: <b class="mono" id="log1" style="color:var(--gold)">—</b></p>
+</div>
+</div>
+<p class="pill in" style="--i:2;margin-top:20px">Muốn robot làm thêm hành động khác mà không dùng kí hiệu mới, em sẽ làm thế nào?</p>
+</section>
+
+<!-- 5 WARMUP QUESTION -->
+<section class="slide" data-act="Hoạt động 1 · Khởi động" data-title="Thông tin quanh em" data-cloud="br" data-note="Trình chiếu các dạng thông tin quen thuộc và đặt câu hỏi.|Bước 4: Ghi nhận phát hiện: kết hợp 0 và 1 theo quy ước tạo ra nhiều tín hiệu mang ý nghĩa khác nhau.|Chưa giải thích đầy đủ; dẫn vào Bài 3: Thông tin trong máy tính.">
+<header class="hd in"><h2>Thông tin trong đời sống số</h2><p class="sub">Máy tính xử lí được tất cả những thứ này</p></header>
+<div class="row in" style="--i:1">
+<div class="card f1" style="text-align:center"><svg viewBox="0 0 120 120" width="140" height="140"><rect x="22" y="10" width="76" height="100" rx="10" fill="#F4F6FF"/><path d="M36 36h48M36 54h48M36 72h48M36 90h30" stroke="#5B4BE6" stroke-width="7" stroke-linecap="round"/></svg><h3 style="margin-top:14px">Văn bản</h3></div>
+<div class="card f1" style="text-align:center"><svg viewBox="0 0 120 120" width="140" height="140"><rect x="10" y="18" width="100" height="84" rx="12" fill="#F4F6FF"/><circle cx="40" cy="45" r="11" fill="#FFD166"/><path d="M14 96l34-36 22 22 14-12 24 26z" fill="#7B5CF5"/></svg><h3 style="margin-top:14px">Hình ảnh</h3></div>
+<div class="card f1" style="text-align:center"><svg viewBox="0 0 120 120" width="140" height="140"><path d="M10 60h12l8-30 12 60 12-80 12 90 12-56 10 30 8-14h14" fill="none" stroke="#7DF9FF" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg><h3 style="margin-top:14px">Âm thanh</h3></div>
+<div class="card f1" style="text-align:center"><svg viewBox="0 0 120 120" width="140" height="140"><rect x="8" y="34" width="104" height="56" rx="28" fill="#F4F6FF"/><path d="M36 50v24M24 62h24" stroke="#5B4BE6" stroke-width="7" stroke-linecap="round"/><circle cx="82" cy="54" r="6" fill="#9B5CF2"/><circle cx="94" cy="68" r="6" fill="#9B5CF2"/></svg><h3 style="margin-top:14px">Trò chơi</h3></div>
+</div>
+<p class="pill in" style="--i:2;margin-top:40px;font-size:34px">Làm thế nào máy tính biểu diễn những thông tin này chỉ bằng hai kí hiệu 0 và 1?</p>
+<p class="in" style="--i:3;text-align:center;margin-top:28px;color:var(--soft)">Cùng robot BIT khám phá <b style="color:#fff">Bài 3: Thông tin trong máy tính</b></p>
+</section>
+
+<!-- 6 LAB INTRO -->
+<section class="slide" data-act="Hoạt động 2.1 · 20 phút" data-title="Phòng thí nghiệm của BIT" data-min="10" data-cloud="br" data-note="Bước 1: Robot BIT được nâng cấp từ 4 lên 8 chức năng. Phát Phiếu học tập số 1 (Phụ lục 1).|HS làm nhóm đôi, 10 phút cho 4 nhiệm vụ (bấm Hẹn giờ).|Bấm vào từng nhiệm vụ để mở mô hình tương ứng.">
+<header class="hd in"><h2>Đột nhập phòng thí nghiệm của BIT</h2><p class="sub">4 nhiệm vụ · nhóm đôi · 10 phút</p></header>
+<div class="row in" style="--i:1;flex:1;align-items:stretch">
+<button class="card f1 go" data-go="7"><p class="num">1</p><h3>Nâng cấp bộ điều khiển</h3><p style="margin-top:10px">Biểu diễn các số từ 0 đến 7 bằng dãy ba bit.</p><p class="mono" style="margin-top:30px;font-size:48px;color:var(--gold)">101</p></button>
+<button class="card f1 go" data-go="8"><p class="num">2</p><h3>Giải cứu tin nhắn bí mật</h3><p style="margin-top:10px">Dùng bảng mã đổi dãy bit thành kí tự.</p><p class="mono" style="margin-top:30px;font-size:34px;color:var(--gold)">01000011 → C</p></button>
+<button class="card f1 go" data-go="9"><p class="num">3</p><h3>Xưởng chế tạo sticker</h3><p style="margin-top:10px">Đổi giá trị bit, xem hình ảnh thay đổi.</p><div style="margin-top:30px;display:grid;grid-template-columns:repeat(4,34px);gap:4px"><i style="height:34px;background:#7B5CF5"></i><i style="background:#E9ECFF"></i><i style="background:#E9ECFF"></i><i style="background:#7B5CF5"></i><i style="height:34px;background:#E9ECFF"></i><i style="background:#7B5CF5"></i><i style="background:#7B5CF5"></i><i style="background:#E9ECFF"></i></div></button>
+<button class="card f1 go" data-go="10"><p class="num">4</p><h3>Bắt giữ âm thanh vô hình</h3><p style="margin-top:10px">Ghi âm, phát lại và số hoá sóng âm.</p><svg viewBox="0 0 200 60" width="260" height="78" style="margin-top:24px"><path d="M0 30 Q25 0 50 30 T100 30 T150 30 T200 30" fill="none" stroke="#7DF9FF" stroke-width="5"/></svg></button>
+</div>
+</section>
+
+<!-- 7 MISSION 1 -->
+<section class="slide" data-act="Nhiệm vụ 1 · Nâng cấp bộ điều khiển" data-title="Bộ điều khiển 3 bit" data-cloud="none" data-note="HS đề xuất cách tạo 8 dãy khác nhau từ 3 vị trí 0 và 1, rồi bấm các ô bit để kiểm chứng.|Bảng bên phải đánh dấu những dãy đã thử: tìm đủ 8/8.|Câu hỏi gợi mở: thêm 1 bit nữa thì được bao nhiêu dãy? (16)">
+<header class="hd in"><h2>Nâng cấp bộ điều khiển robot</h2><p class="sub">Bấm từng ô để đổi 0 ↔ 1 · tìm đủ 8 dãy</p></header>
+<div class="row in" style="--i:1;align-items:center;gap:44px;flex:1">
+<div class="botbox" style="width:400px;height:620px"><div class="glow"></div><div id="rb2" style="width:340px;height:420px"></div><p class="say" id="say2">Đứng yên</p></div>
+<div class="col" style="align-items:center;gap:30px;width:640px">
+<div class="row" id="bits3" style="gap:20px"><button class="bitbig" data-k="0">0</button><button class="bitbig" data-k="1">0</button><button class="bitbig" data-k="2">0</button></div>
+<div class="card" style="text-align:center;width:100%;padding:22px"><p style="font-size:26px;color:var(--soft)">Dãy <b class="mono" id="seq3" style="color:var(--gold)">000</b> biểu diễn số</p><p id="dec3" style="font-size:120px;font-weight:300;line-height:1.05">0</p></div>
+<p class="pill" style="font-size:26px;width:100%">3 vị trí × 2 khả năng: 2 × 2 × 2 = <b>8</b> dãy</p>
+</div>
+<div class="card f1" style="padding:22px 24px"><p style="font-size:24px;color:var(--soft);margin:0 0 8px 20px">Đã tìm: <b id="found3" style="color:var(--ok)">1</b> / 8 dãy</p><div class="legend" id="leg3" style="gap:4px"></div></div>
+</div>
+</section>
+
+<!-- 8 MISSION 2 -->
+<section class="slide" data-act="Nhiệm vụ 2 · Giải cứu tin nhắn bí mật" data-title="Giải mã tin nhắn" data-cloud="none" data-note="HS đối chiếu từng dãy 8 bit với bảng mã để tìm kí tự, rồi gõ tin nhắn vào ô Kiểm tra.|Bấm vào từng ô để lật xem kí tự khi chữa bài.|Đáp án: CHAO BIT. Bảng mã dùng mã ASCII 8 bit.">
+<header class="hd in"><h2>Giải cứu tin nhắn bí mật</h2><p class="sub">Mỗi kí tự được ghi bằng một dãy 8 bit</p></header>
+<div class="tiles in" style="--i:1" id="tiles"></div>
+<div class="row in" style="--i:2;margin-top:30px;flex:1">
+<div class="card f1"><h3 style="margin-bottom:16px">Bảng mã của BIT</h3><div class="codes" id="codes"></div></div>
+<div class="card" style="width:520px"><h3 style="margin-bottom:16px">Tin nhắn là gì?</h3><input class="inp" id="ans2" placeholder="Gõ tin nhắn đã giải mã" autocomplete="off"><p id="fb2" style="font-size:26px;font-weight:600;min-height:40px;margin:12px 0"></p><div class="btns"><button class="btn" id="chk2">Kiểm tra</button><button class="btn ghost" id="all2">Lật tất cả</button><button class="btn ghost" id="rst2">Làm lại</button></div></div>
+</div>
+</section>
+
+<!-- 9 MISSION 3 -->
+<section class="slide" data-act="Nhiệm vụ 3 · Xưởng chế tạo sticker" data-title="Xưởng sticker 8×8" data-cloud="none" data-note="Quy ước: 1 = ô tô màu, 0 = ô trắng. Bấm ô để đổi bit, dãy bit cập nhật ngay.|Thử thách dự đoán: bấm «Đổi 1 bit bí ẩn», bit đổi được tô vàng trong dãy. HS dự đoán ô nào trên hình sẽ thay đổi, rồi bấm «Kiểm chứng».|Ghi nhớ số bit của sticker (64) để dùng ở hoạt động Kho dữ liệu.">
+<header class="hd in"><h2>Xưởng chế tạo sticker</h2><p class="sub">1 = ô tô màu · 0 = ô trắng</p></header>
+<div class="row in" style="--i:1;align-items:flex-start;gap:44px">
+<div class="grid8" id="g1"></div>
+<div class="card" style="padding:22px 30px"><div class="crows" id="c1"></div></div>
+<div class="col f1">
+<div class="card"><h3 style="margin-bottom:14px">Mẫu sticker</h3><div class="btns"><button class="chip" data-p="smile">Mặt cười</button><button class="chip" data-p="heart">Trái tim</button><button class="chip" data-p="bit">Robot BIT</button><button class="chip" data-p="clear">Xoá hết</button></div></div>
+<div class="card"><h3 style="margin-bottom:14px">Dự đoán và kiểm chứng</h3><div class="btns"><button class="btn" id="myst">Đổi 1 bit bí ẩn</button><button class="btn ghost" id="prove">Kiểm chứng</button></div><p id="fb3" style="font-size:25px;margin-top:14px;min-height:70px"></p></div>
+<p class="pill" style="font-size:26px">Sticker có <b>64</b> ô → <b>64</b> bit · đang tô <b id="ones">0</b> ô</p>
+</div>
+</div>
+</section>
+
+<!-- 10 MISSION 4 -->
+<section class="slide" data-act="Nhiệm vụ 4 · Bắt giữ âm thanh vô hình" data-title="Số hoá âm thanh" data-cloud="none" data-note="Bấm «Ghi âm» để thu âm thanh trực tiếp từ micro (tối đa 6 giây), rồi bấm «Dừng ghi».|1) Ghi âm → sóng âm thực xuất hiện. 2) Bấm «Phát âm thanh gốc» để nghe lại bản ghi. 3) Số hoá: chọn 8, 12 hoặc 16 mẫu trên đoạn phóng to 2 ms (tương ứng 4.000–8.000 mẫu/giây), mỗi mẫu ghi bằng dãy 3 bit (0–7).|So sánh «Phát bản số hoá» với âm gốc: càng nhiều mẫu, đường bậc thang càng sát sóng gốc và âm thanh nghe càng rõ.">
+<header class="hd in"><h2>Bắt giữ âm thanh vô hình</h2><p class="sub">Sóng âm → đo nhiều điểm → dãy bit</p></header>
+<div class="card wavebox in" style="--i:1"><svg id="wave" viewBox="0 0 1600 380" preserveAspectRatio="none"></svg></div>
+<div class="row in" style="--i:2;margin-top:22px;align-items:center;justify-content:space-between">
+<div class="btns" style="align-items:center"><span class="rec"><i class="dot" id="recdot"></i><span id="rectx">Chưa ghi âm</span></span><button class="btn" id="recb">Ghi âm</button><button class="btn ghost" id="play0">Phát âm thanh gốc</button></div>
+<div class="btns" style="align-items:center"><span style="font-size:26px;font-weight:600">Số mẫu:</span><button class="chip" data-n="0">Tắt</button><button class="chip" data-n="8">8</button><button class="chip" data-n="12">12</button><button class="chip" data-n="16">16</button><button class="btn ghost" id="play1">Phát bản số hoá</button></div>
+</div>
+<div class="qrow in" id="qrow" style="--i:3;margin-top:20px"></div>
+<p class="small in" id="qinfo" style="--i:3;text-align:center;margin-top:10px" hidden></p>
+</section>
+
+<!-- 11 CONCLUSION 2.1 -->
+<section class="slide" data-act="Hoạt động 2.1 · Kết luận" data-title="Chuẩn hoá kiến thức: dãy bit" data-cloud="bl" data-note="Câu hỏi tổng hợp: số, văn bản, hình ảnh, âm thanh có điểm gì chung khi được biểu diễn trong máy tính?|Chuẩn hoá kiến thức.|Chuyển tiếp: ảnh, video, bản nhạc cần rất nhiều bit – cần đơn vị nào để đo dung lượng cho thuận tiện?">
+<header class="hd in"><h2>Điểm chung của mọi thông tin</h2><p class="sub">Khi được biểu diễn trong máy tính</p></header>
+<div class="row in" style="--i:1;align-items:center;gap:50px">
+<img src="img/hub.webp" alt="Mô hình dữ liệu số" style="width:560px;height:480px;object-fit:contain">
+<div class="col f1">
+<div class="card"><p class="big" style="font-size:52px;font-weight:600">Dãy bit</p><p style="margin-top:8px">Mọi thông tin trong máy tính đều được biểu diễn bằng dãy bit, chỉ gồm hai kí hiệu 0 và 1.</p></div>
+<div class="row" style="gap:16px">
+<div class="card f1" style="padding:18px"><p class="small">Số 5</p><p class="mono" style="color:var(--gold)">101</p></div>
+<div class="card f1" style="padding:18px"><p class="small">Chữ C</p><p class="mono" style="color:var(--gold)">01000011</p></div>
+<div class="card f1" style="padding:18px"><p class="small">Ảnh</p><p style="font-size:24px">mỗi ô 1 bit</p></div>
+<div class="card f1" style="padding:18px"><p class="small">Âm thanh</p><p style="font-size:24px">mỗi mẫu 1 dãy bit</p></div>
+</div>
+<p class="pill">Bit là đơn vị nhỏ nhất trong lưu trữ thông tin</p>
+</div></div>
+<p class="in" style="--i:2;text-align:center;margin-top:26px;color:var(--soft)">Ảnh, video, bản nhạc cần rất nhiều bit. Vậy đo dung lượng thông tin bằng đơn vị nào?</p>
+</section>
+
+<!-- 12 STORE INTRO -->
+<section class="slide" data-act="Hoạt động 2.2 · 18 phút" data-title="Kho chứa dữ liệu" data-min="8" data-cloud="br" data-note="Bước 1: Phát Phiếu học tập số 2 (Phụ lục 2). Tình huống: kho dữ liệu của BIT sắp đầy, cần HS kiểm tra dung lượng.|3 nhiệm vụ trong 8 phút (bấm Hẹn giờ). Bấm từng thẻ để mở mô hình.">
+<header class="hd in"><h2>Khám phá kho chứa dữ liệu</h2><p class="sub">Kho của BIT sắp đầy · 3 nhiệm vụ · 8 phút</p></header>
+<div class="row in" style="--i:1;flex:1">
+<button class="card f1 go" data-go="13" style="text-align:center"><img src="img/tower.webp" alt="" style="width:240px;height:260px;object-fit:contain"><h3 style="margin-top:14px">Những chiếc hộp dữ liệu</h3><p style="margin-top:8px">Bit, byte và các đơn vị lớn hơn.</p></button>
+<button class="card f1 go" data-go="14" style="text-align:center"><img src="img/windows.webp" alt="" style="width:240px;height:260px;object-fit:contain"><h3 style="margin-top:14px">Cuộc thi dự đoán dung lượng</h3><p style="margin-top:8px">Tệp nào nặng nhất, nhẹ nhất?</p></button>
+<button class="card f1 go" data-go="15" style="text-align:center"><img src="img/board.webp" alt="" style="width:300px;height:260px;object-fit:contain"><h3 style="margin-top:14px">Cửa hàng công nghệ của BIT</h3><p style="margin-top:8px">Thiết bị còn lưu thêm được không?</p></button>
+</div>
+</section>
+
+<!-- 13 BYTE & UNITS -->
+<section class="slide" data-act="Nhiệm vụ · Những chiếc hộp dữ liệu" data-title="Bit, byte và đơn vị đo" data-cloud="none" data-note="Giới thiệu mô hình 8 bit tạo thành 1 byte. Hỏi: sticker 64 bit cần bao nhiêu byte?|Trò chơi thẻ đơn vị: HS lần lượt chọn thẻ theo thứ tự tăng dần; chọn sai thẻ sẽ rung.|Sau khi xếp xong, mối liên hệ giữa các đơn vị hiện ra.">
+<header class="hd in"><h2>Những chiếc hộp dữ liệu</h2><p class="sub">8 bit gói thành 1 byte</p></header>
+<div class="row in" style="--i:1;gap:40px">
+<div class="card" style="width:820px">
+<h3>Hộp 1 byte</h3>
+<div class="row" id="lamps" style="gap:10px;margin:20px 0;padding:18px;border:3px dashed #7C89F5;border-radius:24px;justify-content:center"></div>
+<p>8 bit = <b>1 byte</b> (kí hiệu <b>B</b>)</p>
+<div style="margin-top:24px;padding-top:20px;border-top:2px dashed var(--line)"><p>Sticker 8 × 8 có <b class="mono" style="color:var(--gold)">64 bit</b>. Cần bao nhiêu byte?</p><div class="btns" style="margin-top:14px;align-items:center"><button class="btn" id="b64">Xem đáp án</button><p id="r64" style="font-size:34px;font-weight:700;color:var(--gold)"></p></div></div>
+</div>
+<div class="card f1">
+<h3>Xếp các đơn vị theo thứ tự tăng dần</h3>
+<p class="small" style="margin:6px 0 18px">Chọn lần lượt từ nhỏ nhất đến lớn nhất</p>
+<div class="row" id="ucards" style="gap:14px;flex-wrap:wrap"></div>
+<div class="row" id="uslots" style="gap:14px;margin-top:24px;flex-wrap:wrap"></div>
+<p id="ufb" style="font-size:25px;margin-top:18px;min-height:110px"></p>
+<button class="btn ghost" id="urst">Xếp lại</button>
+</div>
+</div>
+</section>
+
+<!-- 14 FILE CONTEST -->
+<section class="slide" data-act="Nhiệm vụ · Cuộc thi dự đoán dung lượng" data-title="Dự đoán dung lượng tệp" data-cloud="none" data-note="HS dự đoán thứ tự dung lượng: bấm lần lượt các tệp từ nhẹ nhất đến nặng nhất (số thứ tự hiện trên tệp).|Bấm «Công bố dung lượng» để đối chiếu.|Số liệu ở đây là minh hoạ: thay bằng dung lượng thực của bốn tệp mẫu của lớp nếu khác.">
+<header class="hd in"><h2>Cuộc thi dự đoán dung lượng</h2><p class="sub">Bấm các tệp theo thứ tự từ nhẹ đến nặng</p></header>
+<div class="row in" style="--i:1;margin-top:24px" id="files"></div>
+<div class="row in" style="--i:2;margin-top:40px;align-items:center;justify-content:center">
+<button class="btn" id="fshow">Công bố dung lượng</button><button class="btn ghost" id="frst">Làm lại</button>
+</div>
+<p class="in" id="ffb" style="--i:3;text-align:center;margin-top:24px;font-size:30px;font-weight:600;min-height:44px"></p>
+<p class="small" style="position:absolute;left:110px;bottom:40px">Số liệu minh hoạ · thanh dài theo thang chia logarit để thấy được cả tệp nhỏ</p>
+</section>
+
+<!-- 15 TECH STORE -->
+<section class="slide" data-act="Nhiệm vụ · Cửa hàng công nghệ của BIT" data-title="Thiết bị lưu trữ" data-cloud="none" data-note="HS quan sát tổng dung lượng của USB, thẻ nhớ, HDD, SSD và so sánh.|Chọn một thiết bị, chọn dữ liệu cần lưu: xem còn đủ chỗ không.|Câu hỏi trọng tâm: vì sao ổ cứng 1 TB vẫn không lưu được video 4 GB? → vì chỉ còn trống 3 GB.|Thảo luận thêm: thẻ nhớ nhỏ hơn USB về kích thước nhưng có thể chứa nhiều hơn.">
+<header class="hd in"><h2>Cửa hàng công nghệ của BIT</h2><p class="sub">Tổng dung lượng và dung lượng còn trống</p></header>
+<div class="row in" style="--i:1" id="devs"></div>
+<div class="card in" style="--i:2;margin-top:28px">
+<div class="row" style="align-items:center;justify-content:space-between"><h3 id="dname">Chọn một thiết bị</h3><div class="btns" id="needs"></div></div>
+<div class="cap" style="margin-top:22px"><i class="used" id="cu" style="width:0"></i><i class="need" id="cn" style="width:0"></i></div>
+<div class="row" style="margin-top:14px;justify-content:space-between;font-size:26px"><span><b style="color:#FF9AAE">■</b> Đã dùng: <b id="tu">—</b></span><span><b style="color:var(--gold)">■</b> Cần lưu thêm: <b id="tn">—</b></span><span><b style="color:var(--ok)">■</b> Còn trống: <b id="tf">—</b></span></div>
+<p id="verdict" style="margin-top:16px;font-size:32px;font-weight:700;text-align:center;min-height:46px"></p>
+</div>
+</section>
+
+<!-- 16 CONCLUSION 2.2 -->
+<section class="slide" data-act="Hoạt động 2.2 · Kết luận" data-title="Chuẩn hoá: đơn vị đo dung lượng" data-cloud="br" data-note="Chuẩn hoá kiến thức về bit, byte và các đơn vị đo.|Nhấn mạnh: khả năng lưu thêm phụ thuộc dung lượng còn trống, không phải tổng dung lượng.|Dẫn sang thử thách mở khoá kho dữ liệu.">
+<header class="hd in"><h2>Đơn vị đo dung lượng thông tin</h2><p class="sub">Ghi nhớ</p></header>
+<div class="row in" style="--i:1;gap:40px">
+<table class="tbl f1"><tr><th>Tên</th><th>Kí hiệu</th><th>Độ lớn</th></tr>
+<tr><td>Byte</td><td><b>B</b></td><td>8 bit</td></tr>
+<tr><td>Kilobyte</td><td><b>KB</b></td><td>1024 B ≈ 1 nghìn byte</td></tr>
+<tr><td>Megabyte</td><td><b>MB</b></td><td>1024 KB ≈ 1 triệu byte</td></tr>
+<tr><td>Gigabyte</td><td><b>GB</b></td><td>1024 MB ≈ 1 tỉ byte</td></tr>
+<tr><td>Terabyte</td><td><b>TB</b></td><td>1024 GB ≈ 1 nghìn tỉ byte</td></tr></table>
+<div class="col" style="width:600px">
+<div class="card"><h3>Tổng dung lượng</h3><p style="margin-top:8px">Toàn bộ chỗ chứa của thiết bị.</p></div>
+<div class="card"><h3>Dung lượng còn trống</h3><p style="margin-top:8px">Phần chỗ còn lưu thêm được. Muốn lưu thêm dữ liệu, so sánh với phần này.</p></div>
+<p class="pill" style="font-size:26px">USB, thẻ nhớ, ổ HDD, SSD, đĩa quang có dung lượng khác nhau</p>
+</div></div>
+</section>
+
+<!-- 17 GATES -->
+<section class="slide" data-act="Hoạt động 3 · Luyện tập · 20 phút" data-title="Bốn cửa ải" data-min="10" data-cloud="none" data-note="Chia nhóm 4 HS, phát Phiếu học tập số 3 (Phụ lục 3). 10 phút cho 4 cửa ải (bấm Hẹn giờ).|Mỗi cửa ải đúng mở được một chữ số của mật khẩu.|Đáp án: 6 – 3 – 4 – 8 → mật khẩu 6348.|Câu hỏi trên màn hình là gợi ý; nếu phiếu học tập của lớp khác, đối chiếu theo phiếu.">
+<header class="hd in" style="margin-bottom:24px"><h2>Giải mã kho dữ liệu bí mật</h2><p class="sub">Vượt 4 cửa ải để lấy 4 chữ số của mật khẩu</p></header>
+<div class="row in" style="--i:1;gap:24px" id="gates"></div>
+<div class="row in" style="--i:2;margin-top:28px;align-items:center;justify-content:center;gap:40px"><p style="font-size:30px;font-weight:600">Mật khẩu:</p><div class="lock" id="lock"></div><button class="btn" data-go="18">Tới cửa kho</button></div>
+</section>
+
+<!-- 18 VAULT -->
+<section class="slide" data-act="Hoạt động 3 · Mở kho dữ liệu" data-title="Giao diện mở kho" data-cloud="bl" data-note="Các nhóm ghép 4 chữ số thành mật khẩu và kiểm chứng trên giao diện mở kho.|Mật khẩu đúng: 6348.|Bước 4: Tuyên dương nhóm chính xác, hợp tác tốt; công bố nội dung kho và dẫn sang nhiệm vụ Hộp thời gian số.">
+<header class="hd in"><h2>Mở kho dữ liệu của BIT</h2><p class="sub">Nhập mật khẩu 4 chữ số</p></header>
+<div class="row in" style="--i:1;align-items:center;justify-content:center;gap:90px;flex:1">
+<div class="col" style="align-items:center;gap:22px">
+<div class="lock" id="vdisp"></div>
+<p id="vfb" style="font-size:28px;font-weight:700;min-height:40px"></p>
+<div class="keypad" id="keypad"></div>
+</div>
+<div class="door" id="door">
+<div class="leaf"><div class="wheel"><i></i></div></div>
+<div class="inside"><p class="tag" style="align-self:flex-start">Kho đã mở</p><h3 style="font-size:36px">Tư liệu năm học lớp 6</h3><p>Văn bản, ảnh, bản ghi âm và video của lớp 6C1.</p><p style="color:var(--gold);font-weight:700">Nhiệm vụ mới: thiết kế hộp thời gian số!</p><div><button class="btn" data-go="19">Nhận nhiệm vụ</button></div></div>
+</div>
+</div>
+</section>
+
+<!-- 19 CAPSULE DATA -->
+<section class="slide" data-act="Hoạt động 4 · Vận dụng · 25 phút" data-title="Hộp thời gian số: chọn dữ liệu" data-min="10" data-cloud="none" data-note="Chủ đề «Gửi chúng ta của tương lai»: hộp mở lại vào cuối năm lớp 9. Phát Phiếu thiết kế (Phụ lục 4), công bố tiêu chí.|Thiết bị còn trống 8 GB. Các nhóm chọn tư liệu, đủ 4 dạng: văn bản, hình ảnh, âm thanh, video.|Chọn hết sẽ vượt giới hạn (khoảng 10 GB) → HS phải cân nhắc, điều chỉnh. Quy đổi 1 GB = 1024 MB.|Danh sách và dung lượng tư liệu là minh hoạ.">
+<header class="hd in" style="margin-bottom:22px"><h2>Nhà thiết kế hộp thời gian số</h2><p class="sub">Gửi chúng ta của tương lai · thiết bị còn trống 8 GB</p></header>
+<div class="row in" style="--i:1;gap:30px;flex:1">
+<div class="f1" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start" id="items"></div>
+<div class="card col" style="width:560px;gap:18px">
+<p style="font-size:26px;color:var(--soft)">Đã chọn</p>
+<p id="ksum" style="font-size:76px;font-weight:300;line-height:1">0 MB</p>
+<div class="gauge" id="gauge"><i style="width:0"></i></div>
+<p style="font-size:26px">Còn trống: <b id="kfree" style="color:var(--ok)">8 GB</b></p>
+<div class="cov" id="cov"></div>
+<p id="kmsg" style="font-size:26px;font-weight:600;min-height:72px"></p>
+<button class="btn ghost" id="krst" style="align-self:flex-start">Bỏ chọn tất cả</button>
+</div>
+</div>
+<p class="small" style="position:absolute;left:110px;bottom:34px">Danh sách tư liệu và dung lượng là minh hoạ</p>
+</section>
+
+<!-- 20 CAPSULE ICON -->
+<section class="slide" data-act="Hoạt động 4 · Vận dụng" data-title="Hộp thời gian số: biểu tượng và lời nhắn" data-cloud="none" data-note="Các nhóm thiết kế biểu tượng trên lưới 8×8, mã hoá thành 8 dãy bit, xác định lượng dữ liệu điểm ảnh (64 bit = 8 byte).|Đặt tên hộp, viết lời nhắn gửi tương lai.|«Sao chép phiếu thiết kế» gom toàn bộ phương án (tư liệu, dung lượng, mã biểu tượng, tên, lời nhắn) để dán vào tài liệu trình bày.">
+<header class="hd in" style="margin-bottom:24px"><h2>Biểu tượng và lời nhắn</h2><p class="sub">Thiết kế trên lưới 8 × 8 rồi mã hoá thành dãy bit</p></header>
+<div class="row in" style="--i:1;gap:36px;align-items:flex-start">
+<div class="grid8" id="g2"></div>
+<div class="card" style="padding:22px 28px"><div class="crows" id="c2"></div><p style="font-size:24px;margin-top:16px;color:var(--gold);font-weight:700">64 bit = 8 byte</p></div>
+<div class="col f1" style="gap:18px">
+<input class="inp" id="kname" placeholder="Tên hộp thời gian số" autocomplete="off">
+<textarea class="inp" id="kmsg2" placeholder="Lời nhắn gửi chúng ta năm lớp 9…"></textarea>
+<div class="btns"><button class="btn" id="kcopy">Sao chép phiếu thiết kế</button><button class="btn ghost" id="kclear">Xoá biểu tượng</button></div>
+<p id="kcfb" style="font-size:24px;min-height:34px"></p>
+</div>
+</div>
+</section>
+
+<!-- 21 EXHIBITION -->
+<section class="slide" data-act="Hoạt động 4 · Triển lãm" data-title="Triển lãm hộp thời gian số" data-min="10" data-cloud="br" data-note="Triển lãm 10 phút: đại diện nhóm giới thiệu ý tưởng, danh sách dữ liệu, kết quả tính dung lượng, cách mã hoá biểu tượng.|Nhóm khác nhận xét, đặt câu hỏi.|Đưa tình huống phát sinh, bấm «Gợi ý» sau khi HS đề xuất.|Giáo dục ý thức sao lưu dữ liệu và tôn trọng quyền riêng tư khi dùng ảnh, thông tin của người khác.">
+<header class="hd in"><h2>Triển lãm hộp thời gian số</h2><p class="sub">Trình bày · nhận xét · bảo vệ phương án</p></header>
+<div class="row in" style="--i:1;gap:36px">
+<div class="card" style="width:640px"><h3 style="margin-bottom:16px">Tiêu chí gợi ý</h3>
+<p>✓ Không vượt quá 8 GB</p><p>✓ Đủ 4 dạng dữ liệu</p><p>✓ Mã hoá biểu tượng đúng</p><p>✓ Tên và lời nhắn ý nghĩa</p><p>✓ Có phương án sao lưu</p></div>
+<div class="col f1">
+<div class="card"><p class="tag" style="margin-bottom:12px">Tình huống 1</p><h3>Cần lưu thêm một video 1,5 GB</h3><button class="btn ghost" data-rv="r1" style="margin-top:14px">Gợi ý</button><p class="reveal" id="r1" hidden>Kiểm tra dung lượng còn trống. Nếu thiếu: bỏ bớt tư liệu ít quan trọng hoặc lưu sang thiết bị khác.</p></div>
+<div class="card"><p class="tag" style="margin-bottom:12px">Tình huống 2</p><h3>Thiết bị lưu trữ bị hỏng</h3><button class="btn ghost" data-rv="r2" style="margin-top:14px">Gợi ý</button><p class="reveal" id="r2" hidden>Luôn có bản sao lưu ở nơi khác: một thiết bị thứ hai, máy tính của trường hoặc lưu trữ trực tuyến.</p></div>
+</div></div>
+</section>
+
+<!-- 22 SUMMARY -->
+<section class="slide" data-act="Tổng kết" data-title="Tổng kết bài học" data-cloud="bl" data-note="Nhấn mạnh ý nghĩa thực tiễn: hiểu cách biểu diễn thông tin, đo dung lượng và chọn phương tiện lưu trữ phù hợp.">
+<header class="hd in"><h2>Điều robot BIT muốn em nhớ</h2><p class="sub">Tổng kết</p></header>
+<div class="row in" style="--i:1">
+<div class="card f1"><p class="num">1</p><h3>Dãy bit</h3><p style="margin-top:8px">Mọi thông tin trong máy tính đều biểu diễn bằng 0 và 1.</p></div>
+<div class="card f1"><p class="num">2</p><h3>Bit và byte</h3><p style="margin-top:8px">Bit nhỏ nhất; 8 bit = 1 byte.</p></div>
+<div class="card f1"><p class="num">3</p><h3>Đơn vị đo</h3><p style="margin-top:8px">B &lt; KB &lt; MB &lt; GB &lt; TB, mỗi bậc gấp 1024 lần.</p></div>
+<div class="card f1"><p class="num">4</p><h3>Lưu trữ</h3><p style="margin-top:8px">So với dung lượng còn trống; luôn sao lưu dữ liệu quan trọng.</p></div>
+</div>
+<p class="pill in" style="--i:2;margin-top:40px">Quản lí, sao lưu dữ liệu cẩn thận và tôn trọng quyền riêng tư của người khác</p>
+</section>
+
+<!-- 23 THANKS -->
+<section class="slide" data-title="Cảm ơn" data-cloud="both" data-note="Tổng kết bằng lời chúc mừng của robot BIT; khuyến khích HS vận dụng kiến thức trong học tập và cuộc sống.">
+<h1 class="in" style="text-align:center;margin-top:90px;font-size:130px;font-weight:500;text-transform:uppercase">Cảm ơn các em!</h1>
+<p class="sub in" style="--i:1;text-align:center;font-size:32px">Robot BIT chúc mừng lớp 6C1 đã mở được kho dữ liệu</p>
+<img class="deco in" src="img/robot.webp" alt="Robot BIT" style="--i:2;left:690px;top:430px;width:540px">
+</section>
+</div>
+
+<nav id="bar" aria-label="Điều hướng">
+<button id="prev" aria-label="Slide trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span id="cnt">1 / 23</span>
+<button id="next" aria-label="Slide sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="tbtn" hidden title="Hẹn giờ"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> <span id="ttx">3:00</span></button>
+<button id="trst" hidden title="Đặt lại hẹn giờ">Đặt lại</button>
+<button id="mbtn" title="Danh sách slide (M)">Slide</button>
+<button id="nbtn" title="Ghi chú giáo viên (N)">Ghi chú GV</button>
+<button id="fbtn" title="Toàn màn hình (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<aside id="notes" aria-label="Ghi chú giáo viên"><h4>Ghi chú giáo viên</h4><div class="nt" id="ntt"></div><ul id="ntl"></ul><p style="color:#A3ACD9;font-size:14px">Phím tắt: ← → chuyển slide · N ghi chú · M danh sách · F toàn màn hình</p></aside>
+<div id="menu" hidden><div class="mh"><span>Danh sách slide</span><button class="btn ghost" id="mclose" style="font-size:16px;padding:10px 20px">Đóng</button></div><div class="mg" id="mg"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage'), slides=$$('.slide');
+let cur=0;
+const vn=n=>String(n).replace('.',',');
+
+/* ---------- decor ---------- */
+const SP=[[70,110],[1790,130],[1830,600],[60,640],[1500,60],[300,960],[1650,900]];
+slides.forEach((s,i)=>{
+  for(let k=0;k<3;k++){const p=SP[(i*2+k*3)%SP.length];const im=new Image();im.src='img/spark.webp';im.alt='';im.className='deco spk';im.style.cssText=`left:${p[0]}px;top:${p[1]}px;animation-delay:${k*.7}s`;s.prepend(im)}
+  const c=s.dataset.cloud||'br';
+  if(c==='br'||c==='both'){const im=new Image();im.src='img/cloud.webp';im.alt='';im.className='deco cl-br';s.prepend(im)}
+  if(c==='bl'||c==='both'){const im=new Image();im.src='img/cloud.webp';im.alt='';im.className='deco cl-bl';s.prepend(im)}
+  if(s.dataset.act){const a=document.createElement('p');a.className='act';a.textContent=s.dataset.act;s.prepend(a)}
+});
+
+/* ---------- stage & nav ---------- */
+function fit(){const W=innerWidth,H=innerHeight,s=Math.min(W/1920,H/1080);stage.style.transform=`translate(${(W-1920*s)/2}px,${(H-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+const notes=$('#notes');
+let sndCleanup=()=>{};
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides[cur].classList.remove('on');cur=n;slides[cur].classList.add('on');
+  $('#cnt').textContent=`${cur+1} / ${slides.length}`;
+  try{history.replaceState(null,'','#slide-'+(cur+1))}catch(e){}
+  const s=slides[cur];$('#ntt').textContent=(cur+1)+'. '+s.dataset.title;
+  $('#ntl').innerHTML=(s.dataset.note||'').split('|').filter(Boolean).map(t=>'<li>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>').join('');
+  timerSetup();
+  if(!s.querySelector('#wave'))sndCleanup();
+  else drawWave();
+}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go-1)});
+$('#nbtn').onclick=()=>notes.classList.toggle('open');
+const menu=$('#menu');
+$('#mg').innerHTML=slides.map((s,i)=>`<button data-go="${i+1}"><b>${i+1}${s.dataset.act?' · '+s.dataset.act:''}</b>${s.dataset.title}</button>`).join('');
+$('#mbtn').onclick=()=>menu.hidden=!menu.hidden;$('#mclose').onclick=()=>menu.hidden=true;$('#mg').addEventListener('click',()=>menu.hidden=true);
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Trình duyệt không cho phép toàn màn hình'))}catch(e){toast('Trình duyệt không cho phép toàn màn hình')}}
+$('#fbtn').onclick=fs;
+addEventListener('keydown',e=>{
+  const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if((e.key===' '||e.key==='Enter')&&t==='BUTTON')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('open');
+  else if(e.key==='m'||e.key==='M')menu.hidden=!menu.hidden;
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='Escape'){menu.hidden=true;notes.classList.remove('open')}
+});
+const bar=$('#bar');let idl;function wake(){bar.classList.remove('idle');clearTimeout(idl);idl=setTimeout(()=>bar.classList.add('idle'),3500)}
+addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- audio ---------- */
+let AC=null;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}catch(e){return null}}
+function tone(fn,dur=1.4){const c=ac();if(!c){toast('Không phát được âm thanh');return}
+  const sr=c.sampleRate,n=Math.floor(sr*dur),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t*20,(dur-t)*8);d[i]=fn(t)*0.28*env}
+  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()}
+function beep(){tone(t=>Math.sin(2*Math.PI*880*t)*(Math.floor(t*4)%2),1.2)}
+
+/* ---------- timer ---------- */
+let T={left:0,base:0,id:null};
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function timerSetup(){clearInterval(T.id);T.id=null;$('#tdisp').hidden=true;$('#tdisp').classList.remove('end');
+  const m=+slides[cur].dataset.min||0;$('#tbtn').hidden=!m;$('#trst').hidden=!m;T.base=T.left=m*60;$('#ttx').textContent=fmt(T.left)}
+function tick(){T.left--;const d=$('#tdisp');d.textContent=fmt(Math.max(0,T.left));$('#ttx').textContent=fmt(Math.max(0,T.left));
+  if(T.left<=0){clearInterval(T.id);T.id=null;d.classList.add('end');beep()}}
+$('#tbtn').onclick=()=>{ac();if(T.id){clearInterval(T.id);T.id=null;return}if(T.left<=0)T.left=T.base;$('#tdisp').hidden=false;$('#tdisp').classList.remove('end');$('#tdisp').textContent=fmt(T.left);T.id=setInterval(tick,1000)};
+$('#trst').onclick=timerSetup;
+
+/* ---------- robot ---------- */
+function robot(id){return `<svg viewBox="0 0 300 360" class="robot act-idle" role="img" aria-label="Robot BIT"><defs><linearGradient id="h${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DB8FF"/><stop offset="1" stop-color="#4B5BE8"/></linearGradient><linearGradient id="b${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BE6"/><stop offset="1" stop-color="#A66BFF"/></linearGradient></defs><g class="bot"><line x1="150" y1="44" x2="150" y2="74" stroke="#A66BFF" stroke-width="7"/><circle cx="150" cy="38" r="12" fill="#FFD166"/><rect class="arm armL" x="56" y="204" width="30" height="92" rx="15" fill="#9DB8FF"/><rect class="arm armR" x="214" y="204" width="30" height="92" rx="15" fill="#9DB8FF"/><rect x="110" y="296" width="32" height="48" rx="13" fill="#4B5BE8"/><rect x="158" y="296" width="32" height="48" rx="13" fill="#4B5BE8"/><rect x="90" y="196" width="120" height="112" rx="34" fill="url(#b${id})"/><rect x="120" y="224" width="60" height="36" rx="10" fill="#0B1550"/><circle cx="150" cy="242" r="8" fill="#7DF9FF"/><rect x="64" y="72" width="172" height="126" rx="46" fill="url(#h${id})"/><rect x="88" y="100" width="124" height="70" rx="32" fill="#0B1550"/><rect class="eye" x="114" y="114" width="22" height="42" rx="11" fill="#7DF9FF"/><rect class="eye" x="164" y="114" width="22" height="42" rx="11" fill="#7DF9FF"/></g></svg>`}
+function act(host,a){const s=host.querySelector('svg');s.setAttribute('class','robot');void s.getBoundingClientRect();s.setAttribute('class','robot act-'+a)}
+$('#rb1').innerHTML=robot(1);$('#rb2').innerHTML=robot(2);
+
+/* warm-up controller */
+const W1={1:[['0','Đứng yên','idle'],['1','Vẫy tay','wave']],2:[['00','Đứng yên','idle'],['01','Vẫy tay','wave'],['10','Nhảy lên','jump'],['11','Xoay vòng','spin']]};
+let wm=1,wlog=[],t2=[0,0];
+function leg1(code){$('#leg1').innerHTML=W1[wm].map(r=>`<div class="lg${r[0]===code?' cur':''}"><span class="mono">${r[0]}</span>${r[1]}</div>`).join('')}
+function send1(code){const r=W1[wm].find(x=>x[0]===code);act($('#rb1'),r[2]);$('#say1').textContent=r[1];wlog.push(code);if(wlog.length>8)wlog.shift();$('#log1').textContent=wlog.join('  ');leg1(code)}
+$$('[data-s]').forEach(b=>b.onclick=()=>send1(b.dataset.s));
+$$('[data-t]').forEach(b=>b.onclick=()=>{const k=+b.dataset.t;t2[k]^=1;b.textContent=t2[k];b.classList.toggle('one',!!t2[k])});
+$('#send2').onclick=()=>send1(t2.join(''));
+$$('.tab').forEach(b=>b.onclick=()=>{wm=+b.dataset.m;$$('.tab').forEach(x=>x.classList.toggle('on',x===b));$('#pad1').hidden=wm!==1;$('#pad2').hidden=wm!==2;wlog=[];$('#log1').textContent='—';leg1('')});
+leg1('');
+
+/* mission 1: 3 bits */
+const A3=[['Đứng yên','idle'],['Vẫy tay','wave'],['Tiến lên','fwd'],['Lùi lại','back'],['Nhảy lên','jump'],['Xoay vòng','spin'],['Cúi chào','bow'],['Nhảy múa','dance']];
+let b3=[0,0,0];const seen=new Set([0]);
+function r3(){const v=b3[0]*4+b3[1]*2+b3[2],code=b3.join('');seen.add(v);
+  $$('#bits3 .bitbig').forEach((b,i)=>{b.textContent=b3[i];b.classList.toggle('one',!!b3[i])});
+  $('#seq3').textContent=code;$('#dec3').textContent=v;$('#say2').textContent=A3[v][0];act($('#rb2'),A3[v][1]);
+  $('#found3').textContent=seen.size;
+  $('#leg3').innerHTML=A3.map((a,i)=>`<div class="lg${i===v?' cur':''}${seen.has(i)?' seen':''}" style="padding:6px 20px;font-size:26px"><span class="mono">${seen.has(i)?i.toString(2).padStart(3,'0'):'???'}</span>${a[0]}<span class="tick">số ${i}</span></div>`).join('')}
+$$('#bits3 .bitbig').forEach((b,i)=>b.onclick=()=>{b3[i]^=1;r3()});r3();
+
+/* mission 2: decoder */
+const MSG='CHAO BIT',bin=c=>c.charCodeAt(0).toString(2).padStart(8,'0');
+const TBL='ABCEHINOT '.split('');
+$('#codes').innerHTML=TBL.map(c=>`<div class="code"><b>${c===' '?'␣':c}</b><span class="mono">${bin(c)}</span></div>`).join('')+'';
+function tiles(){$('#tiles').innerHTML=[...MSG].map((c,i)=>`<button class="tile" data-i="${i}" aria-label="Dãy bit thứ ${i+1}">${bin(c).slice(0,4)}<br>${bin(c).slice(4)}</button>`).join('')}
+function flip(t){const c=MSG[+t.dataset.i];t.classList.add('open');t.innerHTML=(c===' '?'␣':c)+`<small>${bin(c)}</small>`}
+$('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(t&&!t.classList.contains('open'))flip(t)};
+$('#all2').onclick=()=>$$('#tiles .tile').forEach(flip);
+$('#rst2').onclick=()=>{tiles();$('#ans2').value='';$('#fb2').textContent=''};
+$('#chk2').onclick=()=>{const v=$('#ans2').value.trim().toUpperCase().replace(/\s+/g,' '),f=$('#fb2');
+  if(v===MSG){f.textContent='Chính xác! Robot BIT gửi lời chào lớp.';f.className='ok';$$('#tiles .tile').forEach(flip)}else{f.textContent='Chưa đúng, đối chiếu lại bảng mã nhé.';f.className='bad'}};
+$('#ans2').addEventListener('keydown',e=>{if(e.key==='Enter')$('#chk2').click()});
+tiles();
+
+/* pixel grid component */
+const PRE={smile:['00111100','01000010','10100101','10000001','10100101','10011001','01000010','00111100'],heart:['00000000','01100110','11111111','11111111','01111110','00111100','00011000','00000000'],bit:['00011000','00111100','01111110','01011010','01111110','00100100','01111110','01100110']};
+function Grid(gh,ch,onch){const g={b:Array(64).fill(0),pend:-1};
+  gh.innerHTML=Array.from({length:64},(_,i)=>`<button class="px" data-i="${i}" aria-label="Hàng ${Math.floor(i/8)+1}, ô ${i%8+1}"></button>`).join('');
+  g.render=()=>{$$('.px',gh).forEach((p,i)=>p.classList.toggle('on',!!g.b[i]));
+    ch.innerHTML=Array.from({length:8},(_,r)=>`<div class="crow"><span class="rn">Hàng ${r+1}</span><span class="cb">${g.b.slice(r*8,r*8+8).map((v,c)=>{const i=r*8+c;return i===g.pend?`<span class="hl">${v^1}</span>`:v}).join('')}</span></div>`).join('');
+    onch&&onch(g)};
+  gh.onclick=e=>{const p=e.target.closest('.px');if(!p)return;g.pend=-1;g.b[+p.dataset.i]^=1;g.render()};
+  g.set=rows=>{g.pend=-1;g.b=rows?rows.join('').split('').map(Number):Array(64).fill(0);g.render()};
+  g.render();return g}
+const g1=Grid($('#g1'),$('#c1'),g=>$('#ones').textContent=g.b.filter(Boolean).length);
+g1.set(PRE.smile);
+$$('[data-p]').forEach(b=>b.onclick=()=>{g1.set(PRE[b.dataset.p]||null);$('#fb3').textContent=''});
+$('#myst').onclick=()=>{g1.pend=Math.floor(Math.random()*64);g1.render();$('#fb3').textContent='Một bit trong dãy đã đổi (tô vàng). Ô nào trên sticker sẽ thay đổi?'};
+$('#prove').onclick=()=>{const i=g1.pend;if(i<0){$('#fb3').textContent='Bấm «Đổi 1 bit bí ẩn» trước nhé.';return}
+  const from=g1.b[i];g1.b[i]^=1;g1.pend=-1;g1.render();const p=$$('.px',$('#g1'))[i];p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');
+  $('#fb3').textContent=`Hàng ${Math.floor(i/8)+1}, ô ${i%8+1}: bit ${from} → ${from^1}, ô ${from?'trắng đi':'được tô màu'}.`};
+
+/* mission 4: sound */
+const MAX_REC=6,WIN_SEC=0.002;
+const fmtNum=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+let ns=0,recorded=false,recording=false,recPending=false;
+let recSamples=null,recSR=48000,winStart=0,winSamples=96,digCache=null;
+let liveRec=null,playState=null;
+
+function stopPlay(){
+  if(!playState)return;
+  const ps=playState;playState=null;
+  cancelAnimationFrame(ps.raf);
+  try{ps.src.onended=null;ps.src.stop()}catch(e){}
+  const p0=$('#play0'),p1=$('#play1');
+  if(p0){p0.classList.remove('playing');p0.textContent='Phát âm thanh gốc'}
+  if(p1){p1.classList.remove('playing');p1.textContent='Phát bản số hoá'}
+  const ph=$('#playhead');if(ph)ph.setAttribute('visibility','hidden');
+}
+
+function envelopeArea(samples,bins,x0,w,cy,amp){
+  const n=samples.length;if(!n)return '';
+  const top=[],bot=[];
+  for(let i=0;i<bins;i++){
+    const a=Math.floor(i*n/bins),b=Math.max(a+1,Math.floor((i+1)*n/bins));
+    let mn=1,mx=-1;
+    for(let j=a;j<b;j++){const v=samples[j];if(v<mn)mn=v;if(v>mx)mx=v}
+    const x=(x0+(i+.5)*w/bins).toFixed(1);
+    top.push(x+' '+(cy-mx*amp).toFixed(1));
+    bot.push(x+' '+(cy-mn*amp).toFixed(1));
+  }
+  return 'M'+top.join('L')+'L'+bot.reverse().join('L')+'Z';
+}
+
+function smoothPath(pts){
+  if(pts.length<2)return '';
+  let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  const cl=y=>Math.max(76,Math.min(374,y));
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=cl(p1[1]+(p2[1]-p0[1])/6);
+    const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=cl(p2[1]-(p3[1]-p1[1])/6);
+    d+=` C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function sampleAt(f){
+  const i0=Math.max(0,Math.min(recSamples.length-1,Math.floor(f)));
+  const i1=Math.min(recSamples.length-1,i0+1);
+  const t=f-i0;
+  return recSamples[i0]*(1-t)+recSamples[i1]*t;
+}
+
+function drawLiveWave(){
+  const sv=$('#wave');if(!sv||!liveRec)return;
+  const maxBlocks=Math.max(1,Math.ceil(MAX_REC*liveRec.sr/1024));
+  const pks=liveRec.peaks;
+  let h=`<line x1="0" y1="190" x2="1600" y2="190" stroke="#3A4BD0" stroke-width="2" stroke-dasharray="8 8"/>`;
+  if(pks.length){
+    const top=[],bot=[];
+    for(let i=0;i<pks.length;i++){
+      const x=((i+.5)/maxBlocks*1600).toFixed(1);
+      const mx=Math.min(1,pks[i][1]*2.4),mn=Math.max(-1,pks[i][0]*2.4);
+      top.push(x+' '+(190-mx*155).toFixed(1));
+      bot.push(x+' '+(190-mn*155).toFixed(1));
+    }
+    const cx=Math.min(1600,pks.length/maxBlocks*1600).toFixed(1);
+    h+=`<path d="M${top.join('L')}L${bot.reverse().join('L')}Z" fill="rgba(125,249,255,.28)" stroke="#7DF9FF" stroke-width="2.5"/>`;
+    h+=`<line x1="${cx}" y1="16" x2="${cx}" y2="364" stroke="#FF5C7A" stroke-width="4"/>`;
+  }else{
+    h+=`<text x="800" y="200" text-anchor="middle" fill="#A3ACD9" font-size="32" font-family="Montserrat">Đang thu âm từ micro…</text>`;
+  }
+  sv.innerHTML=h;
+}
+
+function drawWave(){
+  if(recording){drawLiveWave();return}
+  const sv=$('#wave'),qr=$('#qrow'),qi=$('#qinfo');if(!sv)return;
+  if(!recorded||!recSamples){
+    sv.innerHTML=`<line x1="0" y1="190" x2="1600" y2="190" stroke="#3A4BD0" stroke-width="2" stroke-dasharray="8 8"/><text x="800" y="200" text-anchor="middle" fill="#A3ACD9" font-size="34" font-family="Montserrat">Bấm «Ghi âm» để thu âm thanh từ micro</text>`;
+    qr.style.gridTemplateColumns='1fr';qr.innerHTML='';qi.hidden=true;return;
+  }
+  const dur=recSamples.length/recSR;
+  if(!ns){
+    const area=envelopeArea(recSamples,640,0,1600,190,155);
+    sv.innerHTML=`<line x1="0" y1="190" x2="1600" y2="190" stroke="#3A4BD0" stroke-width="2" stroke-dasharray="8 8"/><path d="${area}" fill="rgba(125,249,255,.26)" stroke="#7DF9FF" stroke-width="2.5"/><text x="20" y="34" fill="#A3ACD9" font-size="22" font-family="Montserrat">Toàn bộ bản ghi · ${vn(dur.toFixed(2))} giây</text><line id="playhead" x1="0" y1="10" x2="0" y2="370" stroke="#FFD166" stroke-width="4" visibility="hidden"/>`;
+    qr.style.gridTemplateColumns='1fr';
+    qr.innerHTML='<p class="small" style="text-align:center">Chọn số mẫu (8, 12, 16) để số hoá: mỗi mẫu được ghi bằng một dãy 3 bit (8 mức, từ 000 đến 111)</p>';
+    qi.hidden=true;return;
+  }
+  const mini=envelopeArea(recSamples,400,0,1600,35,22);
+  const bw=Math.max(14,winSamples/recSamples.length*1600);
+  const cx=(winStart+winSamples/2)/recSamples.length*1600;
+  const bx=Math.max(0,Math.min(1600-bw,cx-bw/2));
+  let h=`<rect x="0" y="6" width="1600" height="58" rx="10" fill="rgba(6,17,50,.65)" stroke="rgba(120,135,245,.45)" stroke-width="1.5"/>`;
+  h+=`<path d="${mini}" fill="rgba(125,249,255,.28)" stroke="#7DF9FF" stroke-width="1.5"/>`;
+  h+=`<rect x="${bx.toFixed(1)}" y="6" width="${bw.toFixed(1)}" height="58" rx="4" fill="rgba(255,209,102,.24)" stroke="#FFD166" stroke-width="2.5"/>`;
+  h+=`<text x="1584" y="27" text-anchor="end" fill="#A3ACD9" font-size="18" font-family="Montserrat">Toàn bộ (${vn(dur.toFixed(1))}s) · bấm vào thanh trên để chọn đoạn khác</text>`;
+  h+=`<line id="playhead" x1="0" y1="6" x2="0" y2="64" stroke="#FFD166" stroke-width="4" visibility="hidden"/>`;
+  h+=`<line x1="0" y1="226" x2="1600" y2="226" stroke="#3A4BD0" stroke-width="2" stroke-dasharray="8 8"/>`;
+  const pts=[];
+  for(let i=0;i<=winSamples;i++){
+    const idx=Math.min(recSamples.length-1,winStart+i);
+    pts.push([(i/winSamples)*1600,226-recSamples[idx]*128]);
+  }
+  h+=`<path d="${smoothPath(pts)}" fill="none" stroke="#7DF9FF" stroke-width="5" stroke-linecap="round"/>`;
+  const w=1600/ns;let st='',q='';
+  for(let k=0;k<ns;k++){
+    const fx=(k+.5)/ns,val=sampleAt(winStart+fx*winSamples);
+    const gated=Math.abs(val)<0.03?0.001:val;
+    const lv=Math.max(0,Math.min(7,Math.round((gated+1)/2*7)));
+    const sy=226-val*128,qy=226-((lv/7)*2-1)*128,sx=(k+.5)*w;
+    st+=(k?'L':'M')+(k*w).toFixed(1)+' '+qy.toFixed(1)+'L'+((k+1)*w).toFixed(1)+' '+qy.toFixed(1);
+    h+=`<line x1="${sx.toFixed(1)}" y1="226" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#FFD166" stroke-width="2" opacity=".55"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="#FFD166"/>`;
+    q+=`<div class="qc">${lv.toString(2).padStart(3,'0')}<small>mức ${lv}</small></div>`;
+  }
+  h+=`<path d="${st}" fill="none" stroke="#C5B4FF" stroke-width="5" opacity=".92"/>`;
+  h+=`<rect id="wscrub" x="0" y="0" width="1600" height="72" fill="transparent" style="cursor:pointer"/>`;
+  sv.innerHTML=h;
+  qr.style.gridTemplateColumns=`repeat(${ns},1fr)`;qr.innerHTML=q;
+  const fs=Math.round(ns/WIN_SEC),tWin=winStart/recSR,totalBits=Math.round(dur*fs)*3,totalBytes=Math.round(totalBits/8);
+  qi.hidden=false;
+  qi.textContent=`Đoạn phóng to 2 ms tại ${vn(tWin.toFixed(3))}s · Tốc độ: ${fmtNum(fs)} mẫu/giây (3 bit/mẫu) · Bản ghi ${vn(dur.toFixed(1))}s ≈ ${fmtNum(totalBits)} bit (${totalBytes<1024?fmtNum(totalBytes)+' B':vn((totalBytes/1024).toFixed(1))+' KB'})`;
+}
+
+function processRecording(chunks,sr){
+  let total=0;for(const ch of chunks)total+=ch.length;
+  if(total<sr*0.12)return false;
+  const raw=new Float32Array(total);let off=0;
+  for(const ch of chunks){raw.set(ch,off);off+=ch.length}
+  const trimA=total>sr*0.3?Math.floor(sr*0.025):0;
+  const trimB=total>sr*0.3?Math.floor(sr*0.02):0;
+  const s=raw.slice(trimA,raw.length-trimB);
+  let sum=0;for(let i=0;i<s.length;i++)sum+=s[i];
+  const mean=sum/s.length;
+  let peak=0;const mags=[];
+  for(let i=0;i<s.length;i++){
+    s[i]-=mean;const a=Math.abs(s[i]);if(a>peak)peak=a;
+    if(i%16===0)mags.push(a);
+  }
+  mags.sort((a,b)=>a-b);
+  const p99=mags[Math.floor(mags.length*0.992)]||peak;
+  const ref=Math.max(p99,peak*0.45);
+  const gain=ref>0.01?Math.min(16,0.88/ref):1;
+  for(let i=0;i<s.length;i++)s[i]=Math.max(-1,Math.min(1,s[i]*gain));
+  const fade=Math.min(Math.floor(sr*0.008),Math.floor(s.length/4));
+  for(let i=0;i<fade;i++){const g=i/fade;s[i]*=g;s[s.length-1-i]*=g}
+  recSamples=s;recSR=sr;digCache=null;
+  winSamples=Math.max(16,Math.round(sr*WIN_SEC));
+  if(s.length<=winSamples){winStart=0}
+  else{
+    const hop=Math.max(1,Math.round(sr*0.0005)),stats=[];let maxRms=0;
+    for(let p=0;p<=s.length-winSamples;p+=hop){
+      let sq=0,zc=0,prev=s[p];
+      for(let j=0;j<winSamples;j++){
+        const v=s[p+j];sq+=v*v;
+        if((v>=0&&prev<0)||(v<0&&prev>=0))zc++;
+        prev=v;
+      }
+      const rms=Math.sqrt(sq/winSamples);if(rms>maxRms)maxRms=rms;
+      stats.push([p,rms,zc]);
+    }
+    let bestP=0,bestScore=-1;
+    for(const [p,rms,zc] of stats){
+      if(rms>=maxRms*0.45){
+        const sc=rms*(1+Math.min(8,zc));
+        if(sc>bestScore){bestScore=sc;bestP=p}
+      }
+    }
+    winStart=bestP;
+  }
+  if(peak<0.003)toast('Âm thanh thu được rất nhỏ — hãy kiểm tra micro nếu chưa nghe rõ');
+  return true;
+}
+
+function finishRec(){
+  if(!recording||!liveRec)return;
+  const lr=liveRec;liveRec=null;recording=false;
+  clearTimeout(lr.maxTimer);cancelAnimationFrame(lr.raf);
+  lr.proc.onaudioprocess=null;
+  try{lr.src.disconnect();lr.proc.disconnect();lr.zero.disconnect()}catch(e){}
+  lr.stream.getTracks().forEach(t=>t.stop());
+  $('#recdot').classList.remove('live');
+  $('#recb').classList.remove('rec-on');$('#recb').textContent='Ghi âm';
+  const ok=processRecording(lr.chunks,lr.sr);
+  if(ok){
+    recorded=true;ns=0;
+    $$('[data-n]').forEach(c=>c.classList.toggle('on',c.dataset.n==='0'));
+    $('#rectx').textContent=`Đã ghi xong (${vn((recSamples.length/recSR).toFixed(1))}s)`;
+  }else{
+    toast('Âm thanh quá ngắn, hãy bấm Ghi âm và nói lâu hơn một chút');
+    $('#rectx').textContent=recorded?`Đã ghi xong (${vn((recSamples.length/recSR).toFixed(1))}s)`:'Chưa ghi âm';
+  }
+  drawWave();
+}
+
+function buildDigitized(s,sr,nWin){
+  if(digCache&&digCache.n===nWin)return digCache.buf;
+  const out=new Float32Array(s.length),fs=nWin/WIN_SEC,step=sr/fs;
+  for(let start=0;start<s.length;start+=step){
+    const i0=Math.floor(start),i1=Math.min(s.length,Math.floor(start+step));
+    const mid=Math.min(s.length-1,Math.floor(start+step*0.5));
+    const rawV=s[mid],gated=Math.abs(rawV)<0.03?0.001:rawV;
+    const lv=Math.max(0,Math.min(7,Math.round((gated+1)/2*7)));
+    const dac=(((lv/7)*2-1)-1/7)*0.85;
+    for(let j=i0;j<i1;j++)out[j]=dac;
+  }
+  const fade=Math.min(Math.floor(sr*0.008),Math.floor(out.length/4));
+  for(let i=0;i<fade;i++){const g=i/fade;out[i]*=g;out[out.length-1-i]*=g}
+  digCache={n:nWin,buf:out};
+  return out;
+}
+
+function playBuffer(samples,sr,mode){
+  const c=ac();if(!c){toast('Không phát được âm thanh');return}
+  const wasSame=playState&&playState.mode===mode;
+  stopPlay();
+  if(wasSame)return;
+  const buf=c.createBuffer(1,samples.length,sr);
+  buf.getChannelData(0).set(samples);
+  const src=c.createBufferSource();
+  src.buffer=buf;src.connect(c.destination);
+  const ps={mode,src,t0:c.currentTime,dur:buf.duration,raf:0};
+  playState=ps;
+  const btn=$(mode==='orig'?'#play0':'#play1');
+  btn.classList.add('playing');
+  btn.textContent=mode==='orig'?'Dừng âm gốc':'Dừng số hoá';
+  const step=()=>{
+    if(playState!==ps)return;
+    const ph=$('#playhead');
+    if(ph){
+      const x=(Math.max(0,Math.min(1,(c.currentTime-ps.t0)/ps.dur))*1600).toFixed(1);
+      ph.setAttribute('x1',x);ph.setAttribute('x2',x);ph.setAttribute('visibility','visible');
+    }
+    ps.raf=requestAnimationFrame(step);
+  };
+  src.onended=()=>{if(playState===ps)stopPlay()};
+  src.start();
+  ps.raf=requestAnimationFrame(step);
+}
+
+sndCleanup=()=>{if(recording)finishRec();stopPlay()};
+
+$('#recb').onclick=async()=>{
+  if(recording){finishRec();return}
+  if(recPending)return;
+  stopPlay();
+  const c=ac();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('Trình duyệt không hỗ trợ hoặc đang chặn micro (cần HTTPS, localhost hoặc mở tệp trực tiếp)');return;
+  }
+  if(!c){toast('Trình duyệt không hỗ trợ Web Audio API');return}
+  recPending=true;
+  $('#rectx').textContent='Đang xin quyền micro…';
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(err){
+    recPending=false;
+    $('#rectx').textContent=recorded?`Đã ghi xong (${vn((recSamples.length/recSR).toFixed(1))}s)`:'Chưa ghi âm';
+    if(err&&(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'))toast('Hãy cho phép trình duyệt dùng micro để ghi âm');
+    else if(err&&(err.name==='NotFoundError'||err.name==='DevicesNotFoundError'))toast('Không tìm thấy micro trên thiết bị');
+    else toast('Không thể mở micro: '+(err&&err.message?err.message:'lỗi thiết bị'));
+    return;
+  }
+  if(!slides[cur].querySelector('#wave')){
+    stream.getTracks().forEach(t=>t.stop());recPending=false;return;
+  }
+  try{await c.resume()}catch(e){}
+  const src=c.createMediaStreamSource(stream);
+  const proc=c.createScriptProcessor(2048,1,1);
+  const zero=c.createGain();zero.gain.value=0;
+  src.connect(proc);proc.connect(zero);zero.connect(c.destination);
+  const lr={stream,src,proc,zero,chunks:[],peaks:[],drawn:0,t0:performance.now(),sr:c.sampleRate,raf:0,maxTimer:0};
+  liveRec=lr;recording=true;recPending=false;ns=0;
+  $$('[data-n]').forEach(x=>x.classList.toggle('on',x.dataset.n==='0'));
+  $('#recdot').classList.add('live');
+  $('#recb').classList.add('rec-on');$('#recb').textContent='Dừng ghi';
+  $('#qrow').innerHTML='';$('#qinfo').hidden=true;
+  drawLiveWave();
+  proc.onaudioprocess=e=>{
+    if(!recording||liveRec!==lr)return;
+    const inp=e.inputBuffer.getChannelData(0),copy=new Float32Array(inp);
+    lr.chunks.push(copy);
+    for(let b=0;b<copy.length;b+=1024){
+      const end=Math.min(copy.length,b+1024);let mn=1,mx=-1;
+      for(let i=b;i<end;i++){const v=copy[i];if(v<mn)mn=v;if(v>mx)mx=v}
+      lr.peaks.push([mn,mx]);
+    }
+  };
+  const liveLoop=()=>{
+    if(!recording||liveRec!==lr)return;
+    const el=Math.min(MAX_REC,(performance.now()-lr.t0)/1000);
+    $('#rectx').textContent=`Đang ghi âm… ${vn(el.toFixed(1))}s / ${MAX_REC}s`;
+    if(lr.peaks.length!==lr.drawn){lr.drawn=lr.peaks.length;drawLiveWave()}
+    lr.raf=requestAnimationFrame(liveLoop);
+  };
+  lr.raf=requestAnimationFrame(liveLoop);
+  lr.maxTimer=setTimeout(finishRec,MAX_REC*1000);
+};
+
+$('#play0').onclick=()=>{
+  if(recording){toast('Hãy bấm «Dừng ghi» trước khi phát');return}
+  if(!recorded||!recSamples){toast('Hãy ghi âm trước');return}
+  playBuffer(recSamples,recSR,'orig');
+};
+
+$('#play1').onclick=()=>{
+  if(recording){toast('Hãy bấm «Dừng ghi» trước khi phát');return}
+  if(!recorded||!recSamples||!ns){toast('Hãy ghi âm và chọn số mẫu (8, 12 hoặc 16)');return}
+  playBuffer(buildDigitized(recSamples,recSR,ns),recSR,'dig');
+};
+
+$$('[data-n]').forEach(c=>c.onclick=()=>{
+  if(recording){toast('Hãy bấm «Dừng ghi» trước khi chọn số mẫu');return}
+  if(!recorded||!recSamples){toast('Hãy ghi âm trước');return}
+  if(playState&&playState.mode==='dig')stopPlay();
+  ns=+c.dataset.n;
+  $$('[data-n]').forEach(x=>x.classList.toggle('on',x===c));
+  drawWave();
+});
+
+let scrubbing=false;
+function scrubAt(e){
+  if(!recorded||!ns||!recSamples)return;
+  const sv=$('#wave'),r=sv.getBoundingClientRect();
+  if(!r.width)return;
+  const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  winStart=Math.max(0,Math.min(recSamples.length-winSamples,Math.round(f*recSamples.length-winSamples/2)));
+  drawWave();
+}
+$('#wave').addEventListener('pointerdown',e=>{
+  if(!recorded||!ns||recording)return;
+  const r=$('#wave').getBoundingClientRect();
+  if((e.clientY-r.top)/r.height*380>74)return;
+  scrubbing=true;try{$('#wave').setPointerCapture(e.pointerId)}catch(err){}
+  scrubAt(e);
+});
+$('#wave').addEventListener('pointermove',e=>{if(scrubbing)scrubAt(e)});
+$('#wave').addEventListener('pointerup',e=>{scrubbing=false;try{$('#wave').releasePointerCapture(e.pointerId)}catch(err){}});
+$('#wave').addEventListener('pointercancel',()=>{scrubbing=false});
+
+/* units */
+$('#lamps').innerHTML=Array.from({length:8},(_,i)=>`<button class="lamp${i%3===0?' on':''}" aria-label="Bit ${i+1}">${i%3===0?1:0}</button>`).join('');
+$('#lamps').onclick=e=>{const l=e.target.closest('.lamp');if(!l)return;l.classList.toggle('on');l.textContent=l.classList.contains('on')?1:0};
+$('#b64').onclick=()=>$('#r64').textContent='64 : 8 = 8 byte';
+const U=['B','KB','MB','GB','TB'];let uk=0;
+function urst(){uk=0;const s=[...U].sort(()=>Math.random()-.5);$('#ucards').innerHTML=s.map(u=>`<button class="ucard">${u}</button>`).join('');$('#uslots').innerHTML=U.map(()=>'<div class="slot"></div>').join('');$('#ufb').textContent=''}
+$('#ucards').onclick=e=>{const c=e.target.closest('.ucard');if(!c)return;
+  if(c.textContent===U[uk]){const s=$$('#uslots .slot')[uk];s.textContent=U[uk];s.classList.add('fill');c.style.visibility='hidden';uk++;
+    if(uk===5){$('#ufb').innerHTML='<b class="ok">Chính xác!</b> 1 KB = 1024 B · 1 MB = 1024 KB · 1 GB = 1024 MB · 1 TB = 1024 GB'}else $('#ufb').textContent=''}
+  else{c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');$('#ufb').innerHTML=`<span class="bad">${c.textContent} chưa phải đơn vị nhỏ nhất còn lại.</span>`}};
+$('#urst').onclick=urst;urst();
+
+/* file contest */
+const F=[{n:'Ảnh lớp 6C1.jpg',k:'Hình ảnh',kb:3*1024,s:'3 MB',c:'#3BA776',e:'JPG'},{n:'Video văn nghệ.mp4',k:'Video',kb:350*1024,s:'350 MB',c:'#D9485F',e:'MP4'},{n:'Bài văn.docx',k:'Văn bản',kb:20,s:'20 KB',c:'#3E7BFA',e:'DOCX'},{n:'Bài hát.mp3',k:'Âm thanh',kb:4.5*1024,s:'4,5 MB',c:'#9B5CF2',e:'MP3'}];
+const truth=[...F].sort((a,b)=>a.kb-b.kb);let pick=[];
+function frender(show){$('#files').innerHTML=F.map((f,i)=>{const r=pick.indexOf(i),tr=truth.indexOf(f);
+  return `<button class="card f1 fcard go" data-f="${i}">${r>=0?`<span class="rank">${r+1}</span>`:''}<div class="ficon" style="background:${f.c}">${f.e}</div><h3 style="font-size:28px">${f.n}</h3><p class="small">${f.k}</p>${show?`<p style="font-size:44px;font-weight:700;color:var(--gold);margin-top:12px">${f.s}</p><div class="bar"><i style="width:${Math.log10(f.kb)/Math.log10(truth[3].kb)*100}%"></i></div><p style="font-size:24px;margin-top:10px" class="${r===tr?'ok':'bad'}">${r===tr?'Đúng vị trí':'Vị trí đúng: '+(tr+1)}</p>`:''}</button>`}).join('')}
+let fshown=false;
+$('#files').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||fshown)return;const i=+b.dataset.f;pick.includes(i)?pick=pick.filter(x=>x!==i):pick.push(i);frender(false)};
+$('#fshow').onclick=()=>{if(pick.length<4){$('#ffb').textContent='Hãy đánh số đủ 4 tệp trước khi công bố.';return}fshown=true;frender(true);
+  const ok=pick.every((p,k)=>F[p]===truth[k]);$('#ffb').innerHTML=ok?'<span class="ok">Dự đoán hoàn toàn chính xác!</span>':'Thứ tự đúng: '+truth.map(f=>f.n).join(' < ')};
+$('#frst').onclick=()=>{pick=[];fshown=false;$('#ffb').textContent='';frender(false)};frender(false);
+
+/* tech store */
+const IC={usb:'<rect x="40" y="30" width="80" height="50" rx="10" fill="#9DB8FF"/><rect x="120" y="40" width="26" height="30" rx="4" fill="#E9ECFF"/><rect x="128" y="48" width="6" height="6" fill="#4B5BE8"/><rect x="128" y="58" width="6" height="6" fill="#4B5BE8"/>',
+sd:'<path d="M55 10h40l20 20v70H55z" fill="#9DB8FF"/><path d="M62 18h6v16h-6zM74 18h6v16h-6zM86 18h6v16h-6z" fill="#FFD166"/>',
+hdd:'<rect x="30" y="14" width="100" height="82" rx="10" fill="#9DB8FF"/><circle cx="80" cy="52" r="28" fill="#4B5BE8"/><circle cx="80" cy="52" r="6" fill="#E9ECFF"/><path d="M110 82l-26-26" stroke="#E9ECFF" stroke-width="5"/>',
+ssd:'<rect x="24" y="24" width="112" height="62" rx="10" fill="#9DB8FF"/><rect x="38" y="38" width="40" height="34" rx="4" fill="#4B5BE8"/><rect x="86" y="38" width="36" height="14" rx="3" fill="#4B5BE8"/><rect x="86" y="58" width="36" height="14" rx="3" fill="#4B5BE8"/>'};
+const D=[{n:'USB',ic:'usb',tot:32,used:29.5},{n:'Thẻ nhớ',ic:'sd',tot:64,used:40},{n:'Ổ cứng HDD',ic:'hdd',tot:1024,used:1021},{n:'Ổ SSD',ic:'ssd',tot:512,used:300}];
+const NEED=[['Album ảnh',1.5],['Video khai giảng',4],['Phim tài liệu',20]];
+let ds=-1,nd=1;const gb=v=>v>=1024&&v%1024===0?v/1024+' TB':vn(v)+' GB';
+$('#devs').innerHTML=D.map((d,i)=>`<button class="card f1 dev go" data-d="${i}"><svg viewBox="0 0 160 110" aria-hidden="true">${IC[d.ic]}</svg><h3 style="margin-top:8px">${d.n}</h3><p style="font-size:44px;font-weight:700;color:var(--gold)">${gb(d.tot)}</p><p class="small">tổng dung lượng</p></button>`).join('');
+$('#needs').innerHTML=NEED.map((x,i)=>`<button class="chip${i===nd?' on':''}" data-nd="${i}">${x[0]} · ${vn(x[1])} GB</button>`).join('');
+function srender(){$$('.dev').forEach((b,i)=>b.classList.toggle('sel',i===ds));$$('[data-nd]').forEach((b,i)=>b.classList.toggle('on',i===nd));
+  if(ds<0)return;const d=D[ds],need=NEED[nd][1],free=+(d.tot-d.used).toFixed(1);
+  $('#dname').textContent=d.n+' · tổng '+gb(d.tot);
+  $('#cu').style.width=d.used/d.tot*100+'%';$('#cn').style.width=Math.min(need,free)/d.tot*100+'%';
+  $('#tu').textContent=vn(d.used)+' GB';$('#tn').textContent=vn(need)+' GB';$('#tf').textContent=vn(free)+' GB';
+  const v=$('#verdict');if(need<=free){v.textContent=`Còn trống ${vn(free)} GB ≥ ${vn(need)} GB → lưu được!`;v.className='ok'}else{v.textContent=`Chỉ còn trống ${vn(free)} GB < ${vn(need)} GB → không lưu được!`;v.className='bad'}}
+$('#devs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){ds=+b.dataset.d;srender()}};
+$('#needs').onclick=e=>{const b=e.target.closest('[data-nd]');if(b){nd=+b.dataset.nd;srender()}};
+
+/* gates */
+const G=[{t:'Cửa ải 1 · Mật mã nhị phân',q:'Theo bảng mã 3 bit của robot BIT, dãy bit sau biểu diễn số nào?',v:'110',a:6},
+{t:'Cửa ải 2 · Khôi phục dữ liệu lỗi',q:'Một hàng của sticker bị lỗi khi truyền. Có bao nhiêu bit bị thay đổi?',v:'Gốc:  00111100<br>Nhận: 01101101',a:3},
+{t:'Cửa ải 3 · Tháp dung lượng',q:'Dữ liệu điểm ảnh gồm 32 bit. Bằng bao nhiêu byte?',v:'32 bit = ? B',a:4},
+{t:'Cửa ải 4 · Kho chứa giới hạn',q:'USB 16 GB đã dùng 12 GB. Mỗi video 500 MB. Lưu thêm được tối đa bao nhiêu video?',v:'1 GB ≈ 1000 MB',a:8}];
+const got=[null,null,null,null];
+$('#gates').innerHTML=G.map((g,i)=>`<div class="card f1 gate" id="gt${i}"><h3>${g.t}</h3><p class="q">${g.q}</p><p class="vis">${g.v}</p><div class="row" style="gap:12px"><input class="inp" type="text" inputmode="numeric" maxlength="3" id="gi${i}" aria-label="Đáp án ${g.t}" style="width:120px"><button class="btn" data-g="${i}">Mở</button></div><p class="fb" id="gf${i}"></p></div>`).join('');
+function lockR(){$('#lock').innerHTML=got.map(v=>`<div class="lk${v!=null?' got':''}">${v!=null?v:'?'}</div>`).join('')}
+function gcheck(i){const v=$('#gi'+i).value.trim(),f=$('#gf'+i);if(+v===G[i].a&&v!==''){got[i]=G[i].a;f.textContent='Chính xác! Mở được chữ số '+G[i].a;f.className='fb ok';$('#gt'+i).classList.add('done')}else{f.textContent='Chưa đúng, thử lại nhé.';f.className='fb bad';const c=$('#gt'+i);c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}lockR()}
+$('#gates').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)gcheck(+b.dataset.g)});
+$('#gates').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('gi'))gcheck(+e.target.id.slice(2))});
+lockR();
+
+/* vault */
+let code='';const PASS='6348';
+$('#keypad').innerHTML=['1','2','3','4','5','6','7','8','9','←','0','OK'].map(k=>`<button class="key${k==='OK'?' okk':''}" data-k="${k}">${k}</button>`).join('');
+function vR(){$('#vdisp').innerHTML=Array.from({length:4},(_,i)=>`<div class="lk${code[i]?' got':''}">${code[i]||''}</div>`).join('')}
+$('#keypad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,f=$('#vfb');
+  if(k==='←')code=code.slice(0,-1);else if(k==='OK'){if(code===PASS){$('#door').classList.add('open');f.textContent='Mở khoá thành công!';f.className='ok';tone(t=>Math.sin(2*Math.PI*(523+260*Math.floor(t*4))*t),1)}else{f.textContent='Sai mật khẩu, kiểm tra lại các cửa ải.';f.className='bad';const v=$('#vdisp');v.classList.remove('shake');void v.offsetWidth;v.classList.add('shake');code=''}}
+  else if(code.length<4)code+=k;vR()};
+vR();
+
+/* capsule */
+const K=[['Văn bản','Nhật kí lớp 6C1 (.docx)',2],['Văn bản','Thư gửi thầy cô (.pdf)',1],['Văn bản','Kỉ yếu lớp 6C1 (.pdf)',180],['Hình ảnh','Ảnh tập thể lớp (.jpg)',6],['Hình ảnh','Album dã ngoại – 150 ảnh',750],['Hình ảnh','Tranh vẽ của lớp – 40 ảnh quét',320],['Âm thanh','Bài hát lớp tự thu (.mp3)',8],['Âm thanh','Lời chúc của các bạn – 35 bản ghi',70],['Video','Văn nghệ 20/11 (.mp4)',2560],['Video','Dã ngoại cuối năm (.mp4)',3277],['Video','Phim tổng kết năm học (.mp4)',1843],['Video','Phỏng vấn thầy cô (.mp4)',1229]];
+const CAP=8*1024,sel=new Set();
+const mb=v=>v>=1024?vn((v/1024).toFixed(2).replace(/\.?0+$/,''))+' GB':vn(v)+' MB';
+$('#items').innerHTML=K.map((k,i)=>`<button class="item" data-it="${i}" aria-pressed="false"><span class="bx"></span><span>${k[1]}<span class="ty">${k[0]}</span></span><span class="sz">${mb(k[2])}</span></button>`).join('');
+function krender(){let s=0;const ty=new Set();sel.forEach(i=>{s+=K[i][2];ty.add(K[i][0])});
+  $$('.item').forEach((b,i)=>{const on=sel.has(i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('.bx').textContent=on?'✓':''});
+  $('#ksum').textContent=mb(s);const g=$('#gauge');g.classList.toggle('over',s>CAP);g.querySelector('i').style.width=Math.min(100,s/CAP*100)+'%';
+  const fr=CAP-s;$('#kfree').textContent=fr>=0?mb(fr):'vượt '+mb(-fr);$('#kfree').className=fr>=0?'ok':'bad';
+  $('#cov').innerHTML=['Văn bản','Hình ảnh','Âm thanh','Video'].map(t=>`<span class="${ty.has(t)?'have':''}">${ty.has(t)?'✓ ':''}${t}</span>`).join('');
+  const m=$('#kmsg');if(s>CAP){m.textContent='Vượt quá 8 GB! Bỏ bớt tư liệu để vừa thiết bị.';m.className='bad'}else if(ty.size<4){m.textContent='Cần có đủ 4 dạng: còn thiếu '+(4-ty.size)+' dạng.';m.className=''}else{m.textContent='Phương án hợp lệ: đủ 4 dạng và không vượt 8 GB.';m.className='ok'}
+  return {s,ty}}
+$('#items').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;const i=+b.dataset.it;sel.has(i)?sel.delete(i):sel.add(i);krender()};
+$('#krst').onclick=()=>{sel.clear();krender()};krender();
+const g2=Grid($('#g2'),$('#c2'));g2.set(PRE.heart);
+$('#kclear').onclick=()=>g2.set(null);
+$('#kcopy').onclick=()=>{const {s}=krender(),rows=Array.from({length:8},(_,r)=>g2.b.slice(r*8,r*8+8).join(''));
+  const txt=`PHIẾU THIẾT KẾ HỘP THỜI GIAN SỐ\nTên hộp: ${$('#kname').value||'(chưa đặt)'}\n\nTư liệu đã chọn:\n${[...sel].map(i=>`- ${K[i][1]} [${K[i][0]}] – ${mb(K[i][2])}`).join('\n')||'- (chưa chọn)'}\nTổng dung lượng: ${mb(s)} / 8 GB · Còn trống: ${CAP-s>=0?mb(CAP-s):'vượt '+mb(s-CAP)}\n\nBiểu tượng 8×8 (64 bit = 8 byte):\n${rows.join('\n')}\n\nLời nhắn gửi tương lai:\n${$('#kmsg2').value||'(chưa viết)'}`;
+  const f=$('#kcfb');try{navigator.clipboard.writeText(txt).then(()=>{f.textContent='Đã sao chép phiếu thiết kế.';f.className='ok'},()=>{f.textContent='Trình duyệt chặn sao chép.';f.className='bad'})}catch(e){f.textContent='Trình duyệt chặn sao chép.';f.className='bad'}};
+
+/* reveals */
+$$('[data-rv]').forEach(b=>b.onclick=()=>{const r=$('#'+b.dataset.rv);r.hidden=!r.hidden});
+
+/* start */
+const h=/^#slide-(\d+)$/.exec(location.hash);go(h?+h[1]-1:0);
+addEventListener('hashchange',()=>{const m=/^#slide-(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>
